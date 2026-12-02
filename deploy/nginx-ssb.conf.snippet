@@ -1,0 +1,27 @@
+# ============================================================
+# 示例片段 — 不要原样盲目上线！
+# 这是给 yurizyf.xfane.com 的 server 块准备的 /ssb 反向代理示例，
+# 必须先按服务器上 /root/AI的第一步必看 的规定核对/调整：
+# 端口、已有 location、证书与面板管理方式都可能与示例不同。
+# 改配置前先备份原文件，改后先 `nginx -t` 通过再 reload。
+# ============================================================
+
+# 放在 yurizyf.xfane.com 对应的 server { ... } 块内部：
+#
+# 说明：后端 app.py 本身就按 /ssb 子路径工作（静态 + API 都在 /ssb 下），
+# 所以 proxy_pass 后面不要带 URI 部分，这样完整的 /ssb/... 路径会
+# 原样转给后端；如果写成 proxy_pass http://127.0.0.1:18080/; 会把
+# /ssb 前缀剥掉，后端会 404。
+
+location /ssb/ {
+    proxy_pass http://127.0.0.1:18080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+
+# 可选：让 /ssb（不带尾斜杠）也能进
+location = /ssb {
+    return 302 /ssb/;
+}

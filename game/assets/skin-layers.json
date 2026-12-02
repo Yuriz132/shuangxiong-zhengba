@@ -1,0 +1,38 @@
+{
+ "doubao": {
+  "sprite": [
+   82,
+   300
+  ],
+  "body": "skin-doubao-body.png",
+  "legL": "skin-doubao-legl.png",
+  "legR": "skin-doubao-legr.png",
+  "pivotL": [
+   29,
+   178
+  ],
+  "pivotR": [
+   53,
+   178
+  ],
+  "note": "full-canvas layers, offsets 0,0; processed at 417x1519 cutout then LANCZOS to 82x300; body cut at dress hem y=178, legs overlap from y=170"
+ },
+ "nailong": {
+  "sprite": [
+   233,
+   300
+  ],
+  "body": "skin-nailong-body.png",
+  "legL": "skin-nailong-legl.png",
+  "legR": "skin-nailong-legr.png",
+  "pivotL": [
+   74,
+   240
+  ],
+  "pivotR": [
+   186,
+   230
+  ],
+  "note": "full-canvas layers, offsets 0,0; body bottom cut along smooth Catmull-Rom arc through (24,228)(60,246)(100,262)(128,264)(155,254)(185,241)(215,233)(228,230); legs overlap 20px above arc"
+ }
+}

@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>双雄争霸 · 火柴人跑酷</title>
+<style>
+:root{--bg:#101226;--card:#1d2042;--card2:#262a52;--text:#f5f5ff;--muted:#a9abd2;--line:#363a63;--accent:#ffcc33;--red:#ff3b4e;--blue:#2f7bff;--cyan:#2ee6c8}
+@media(prefers-color-scheme:light){:root{--bg:#fff4d6;--card:#fff;--card2:#fff8e6;--text:#19192e;--muted:#6d6d86;--line:#eadfc0;--accent:#ff9f1a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+button{min-height:44px;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 28px}
+.toolbar{display:flex;gap:8px;margin-bottom:12px}
+.tbtn{flex:1;border-radius:14px;font-size:16px;padding:10px 8px}
+.tbtn.start{background:var(--accent);color:#111;border:none;font-weight:900;box-shadow:0 4px 0 #c78f00}
+.tbtn.start:active{transform:translateY(3px);box-shadow:0 1px 0 #c78f00}
+.tbtn.plain{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;flex:0 0 92px}
+.sheet{position:fixed;inset:0;background:rgba(4,5,16,.74);display:flex;align-items:flex-start;justify-content:center;padding:16px 12px;z-index:60;overflow:auto}
+.sheet.hidden{display:none}
+.sheet-card{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;max-width:600px;width:100%;padding:20px;margin:auto}
+.sheet-card h2{margin:0 0 6px;font-size:22px}
+.sheet-card h3{margin:18px 0 6px;font-size:16px}
+.sheet-card p,.sheet-card li{color:var(--muted);font-size:14px;line-height:1.7}
+.sheet-card ul{margin:6px 0;padding-left:18px}
+.sheet-close{width:100%;margin-top:18px;background:var(--accent);color:#111;border:none;border-radius:999px;padding:12px;font-weight:900;font-size:15px}
+.setrow{display:flex;gap:8px;margin-top:10px}
+.setrow button{flex:1}
+.topbar{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:640px){.topbar{grid-template-columns:repeat(3,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 8px;text-align:center}
+.stat b{display:block;font-size:21px;line-height:1.1}
+.stat span{font-size:11px;color:var(--muted);letter-spacing:.05em}
+.stat.gold{background:var(--accent);color:#111;border-color:transparent}.stat.gold span{color:#333}
+.stat.err b{color:#ff5a6a}.shield-on{outline:2px solid var(--cyan)}
+.layout{display:grid;grid-template-columns:1fr;gap:14px}
+.game-card{background:#14162e;border-radius:20px;overflow:hidden;border:1px solid var(--line);position:relative}
+canvas{display:block;width:100%;height:auto;aspect-ratio:3/3.9;background:#191b33;touch-action:none}
+@media(min-width:780px){canvas{aspect-ratio:3/3.4}}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(6,7,22,.82);color:#fff;overflow:auto}
+.overlay.hidden{display:none}
+.overlay h1{font-size:32px;margin:8px 0 4px;line-height:1.1}
+.overlay h2{font-size:27px;margin:6px 0}
+.overlay p{color:#d8d8f2;line-height:1.65;max-width:460px;margin:8px 0;font-size:14.5px}
+.teach{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:460px;margin:10px 0;text-align:left}
+.teach div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55;color:#e8e8ff}
+.teach b{color:#fff}
+.bigbtn{background:var(--accent);color:#111;border:none;padding:14px 28px;border-radius:999px;font-weight:900;font-size:17px;box-shadow:0 7px 0 #c78f00;margin-top:8px}
+.bigbtn:active{transform:translateY(4px);box-shadow:0 3px 0 #c78f00}
+.ghostbtn{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.3);padding:11px 18px;border-radius:999px;font-weight:700}
+.side{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.panel h3{margin:0 0 10px;font-size:16px}
+.panel p,.panel li{color:var(--muted);font-size:14px;line-height:1.65}
+.chars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.char{border:2px solid var(--line);background:var(--card2);border-radius:14px;padding:10px 4px;text-align:center;color:var(--text)}
+.char.active{border-color:var(--accent);background:#fff0b8;color:#111}
+@media(prefers-color-scheme:dark){.char.active{background:#3a3310;color:#fff}}
+.char .av{font-size:29px;display:inline-block}
+.char b{display:block;font-size:12.5px;margin-top:5px}.char span{font-size:11px;opacity:.75;display:block;line-height:1.35;margin-top:2px}
+.kbd{display:inline-block;background:var(--bg);border:1px solid var(--line);border-bottom-width:3px;padding:1px 7px;border-radius:6px;font-size:12px;color:var(--text);font-weight:700}
+@media(max-width:640px){
+ .overlay{justify-content:flex-start;padding:14px 12px}
+ .overlay h1{font-size:25px;margin:4px 0 2px}
+ .overlay p{font-size:13px;line-height:1.5;margin:4px 0}
+ .teach{gap:6px;margin:6px 0}
+ .teach div{padding:8px 9px;font-size:12.5px;line-height:1.45}
+ .bigbtn{padding:12px 22px;font-size:16px;margin-top:6px}
+ canvas{aspect-ratio:3/4.15}
+}
+.small{font-size:12px;color:var(--muted)}
+.hearts{font-size:15px;letter-spacing:2px}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--accent));width:0%}
+</style>
+<style>
+/* ===== 全屏游戏页：打开就是游戏，画布铺满整个视口（100vw × 100dvh），页面无外边距、无滚动条 =====
+   状态栏 / 开始·设置·说明 / 红蓝换道按钮全部以半透明悬浮层叠在游戏画面上，不占版面高度。
+   画布内部按视口等比缩放居中（JS 计算 viewScale/viewOff），赛道、火柴人、浪子不变形、不裁切。 */
+html,body{height:100%}
+body{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%}
+.wrap{position:absolute;inset:0;width:100vw;height:100dvh;max-width:none;margin:0;padding:0;overflow:hidden;background:#17351f}
+.layout{position:absolute;inset:0;display:block}
+.game-card{position:absolute;inset:0;border:none;border-radius:0;overflow:hidden;background:#17351f}
+canvas{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;background:#17351f}
+.topbar{position:absolute;top:0;left:0;right:0;z-index:15;margin:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;pointer-events:none}
+.stat{background:rgba(20,22,46,.72);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:6px 4px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.stat b{font-size:clamp(13px,3.2vw,20px)}
+.stat span{font-size:clamp(8px,2vw,11px)}
+.stat.err b{font-size:clamp(11px,2.7vw,18px)}
+.stat .hearts{letter-spacing:0;font-size:.72em}
+.stat.gold{background:rgba(255,204,51,.88);color:#111;border-color:transparent}
+@media(prefers-color-scheme:light){.stat{background:rgba(255,255,255,.78)}.stat.gold{background:rgba(255,204,51,.88)}}
+.toolbar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 74px);left:10px;right:10px;z-index:15;margin:0;display:flex;gap:8px;pointer-events:none}
+.toolbar .tbtn{pointer-events:auto}
+.tbtn.start{flex:0 0 auto;padding:10px 22px}
+.tbtn.plain{background:rgba(20,22,46,.72);color:#fff;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);flex:0 0 84px}
+@media(prefers-color-scheme:light){.tbtn.plain{background:rgba(255,255,255,.8);color:#19192e}}
+.overlay{z-index:20}
+@media(max-width:640px){
+ canvas{aspect-ratio:auto}
+ .topbar{grid-template-columns:repeat(5,1fr)}
+ .toolbar{top:calc(env(safe-area-inset-top,0px) + 66px)}
+ .tbtn.plain{flex-basis:72px;font-size:14px}
+ .tbtn.start{padding:10px 16px;font-size:15px}
+}
+</style>
+<style>
+/* ===== 移动端全屏修复：画布真正铺满整个视口、底部不留黑区；开始层居中且不压 HUD =====
+   高度统一走 --app-h（JS 用 visualViewport/innerHeight 实时写入，默认 100dvh），
+   .wrap 改 fixed 锚定视口四边，不再依赖 body 的 fixed 定位与内容高度链。 */
+:root{--app-h:100dvh}
+html,body{height:100%;height:var(--app-h)}
+body{position:relative;inset:auto;width:100%;height:var(--app-h);min-height:var(--app-h)}
+.wrap{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:var(--app-h);min-height:var(--app-h);max-height:none}
+.layout,.game-card{position:absolute;inset:0;height:100%;max-height:none}
+canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none}
+/* 覆盖层：近乎不透明的底色盖住其下 HUD（不再用 visibility 隐藏 HUD，避免控件不可达），
+   内容垂直居中且顶部留出状态栏+工具栏的高度，文字与 HUD 永不重叠；内容过高时可滚动 */
+.overlay{background:rgba(6,7,22,.95);justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 128px) 16px calc(env(safe-area-inset-bottom,0px) + 20px);overflow-y:auto}
+@media(max-width:640px){.overlay{justify-content:center}}
+@media(max-height:620px){
+ .overlay h1{font-size:24px;margin:4px 0 2px}
+ .overlay p{font-size:13px;line-height:1.5;margin:4px 0}
+ .char{padding:7px 4px}.char .av{font-size:24px}
+ .bigbtn{padding:11px 22px;font-size:16px;margin-top:6px}
+}
+</style>
+<style>
+/* ===== 移动端排版修复（本轮）：顶部 chrome 改为单一容器流式排布，统计行与按钮行上下成行、永不重叠；
+   统计块紧凑单行、文字 nowrap 完整可读；开始按钮仅未开始/结束时出现；底部控制垫收进视口且变矮，
+   配合 JS 把火柴人基线抬到垫子之上（CAR_OFF），角色任何时候完整可见。 ===== */
+.chrome{position:absolute;top:0;left:0;right:0;z-index:15;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 0;pointer-events:none}
+.chrome .topbar{position:static;inset:auto;margin:0 0 6px;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;pointer-events:none}
+.chrome .toolbar{position:static;inset:auto;margin:0;display:flex;gap:8px;pointer-events:none}
+.chrome .toolbar .tbtn{pointer-events:auto}
+.stat{padding:5px 3px 6px;border-radius:10px;min-width:0}
+.stat>span{display:block;font-size:9.5px;letter-spacing:0;white-space:nowrap}
+.stat b{font-size:16px;white-space:nowrap}
+.stat.err b{font-size:13px}
+.stat .hearts{font-size:10px;letter-spacing:0}
+.chrome .tbtn.start{flex:0 0 auto;padding:10px 20px;font-size:15px}
+.chrome .tbtn.plain{flex:0 0 80px;font-size:14px;padding:10px 6px}
+body.playing #mainStartBtn{display:none}
+@media(max-width:400px){
+ .stat b{font-size:14px}
+ .stat.err b{font-size:11.5px}
+ .stat>span{font-size:8.5px}
+ .stat .hearts{font-size:9px}
+ .chrome .tbtn.plain{flex-basis:72px}
+}
+@media(max-height:520px){
+ .chrome{padding-top:calc(env(safe-area-inset-top,0px) + 4px)}
+ .chrome .topbar{margin-bottom:4px}
+ .stat{padding:3px 2px 4px}
+ .stat b{font-size:14px}
+ .chrome .toolbar .tbtn{min-height:36px;padding:6px 14px;font-size:14px}
+}
+</style>
+<style>
+/* ===== 顶部积分改纯文字（本轮）：去掉一切卡片 UI（无底色/无圆角/无阴影/无边框/无模糊），
+   得分加粗大字压在左上角，其余统计加粗文字排右上角两行；仅靠深色描边式文字阴影保证在路面上可读。
+   按钮行保持原样、仍在文字行下方，左右分开、中间留空，与两角文字和顶部中央的浪子互不重叠。 ===== */
+.chrome .hudrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:0 0 6px;pointer-events:none}
+.hud-score{display:flex;flex-direction:column;line-height:1.05;text-shadow:0 0 4px rgba(0,0,0,.85),0 1px 3px rgba(0,0,0,.9),1px 0 2px rgba(0,0,0,.75),-1px 0 2px rgba(0,0,0,.75)}
+.hud-score .hud-lab{font-size:11px;font-weight:700;color:#fff;letter-spacing:.14em}
+.hud-score b{font-size:clamp(26px,7.5vw,34px);font-weight:900;color:#ffcc33;line-height:1.05}
+.hud-side{text-align:right;color:#fff;font-weight:800;font-size:clamp(12px,3.6vw,15px);line-height:1.5;text-shadow:0 0 4px rgba(0,0,0,.85),0 1px 3px rgba(0,0,0,.9),1px 0 2px rgba(0,0,0,.75),-1px 0 2px rgba(0,0,0,.75)}
+.hud-line{white-space:nowrap}
+.hud-side .hud-lab{font-size:.82em;font-weight:700;opacity:.88}
+.hud-side b{font-weight:900}
+.hud-side .err-b{color:#ff8a96}
+.hud-side .hearts{font-size:.78em;letter-spacing:0}
+.hud-sep{opacity:.55;margin:0 5px;font-weight:400}
+#shieldStat.shield-on{outline:none;background:none;box-shadow:none}
+#shieldStat.shield-on b{color:#2ee6c8}
+@media(max-width:400px){.hud-sep{margin:0 3px}.hud-score b{font-size:25px}}
+@media(max-height:520px){.chrome .hudrow{margin-bottom:4px}.hud-side{line-height:1.4}}
+</style>
+<style>
+/* ===== 开始页干净版（本轮）：只留三组内容——标题 / 选跑团+选皮肤 / 开始按钮；
+   全页统一居中对齐，层级只靠字号与间距，留白充足；单一金色点缀（选中态与开始按钮）。
+   倾斜标签、错位排版、多重硬阴影、贴纸/徽章装饰全部撤掉。设置/说明仍只在暂停菜单。 ===== */
+.stat,.tbtn.plain,.ctrl.mid{backdrop-filter:none;-webkit-backdrop-filter:none}
+.chrome .tbtn.start{border:none;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.sheet-card{border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.35)}
+#startOverlay{background:#101226}
+.start-in{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;margin:auto 0;text-align:center}
+#startOverlay .start-title{font-size:clamp(40px,11vw,54px);line-height:1.2;font-weight:900;color:#fff;margin:0;letter-spacing:.08em;text-shadow:none;transform:none}
+.start-sub{color:#a9abd2;font-size:14px;line-height:1.55;margin:12px 0 0}
+.start-h{margin:28px 0 10px;color:#fff;font-weight:700;font-size:15px;letter-spacing:.22em}
+.start-desc{color:#a9abd2;font-size:13px;line-height:1.55;margin:10px 0 0;max-width:none}
+.start-desc b{color:#fff}
+#startOverlay .chars{gap:8px}
+#startOverlay .char{border:1.5px solid rgba(255,255,255,.25);border-radius:12px;box-shadow:none;background:rgba(255,255,255,.05);color:#fff;padding:10px 4px}
+#startOverlay .char.active{border-color:#ffcc33;background:rgba(255,204,51,.13);color:#fff;transform:none}
+.skins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.skin{border:1.5px solid rgba(255,255,255,.25);border-radius:12px;box-shadow:none;background:rgba(255,255,255,.05);color:#fff;padding:5px 2px 7px;text-align:center;min-height:44px;transform:none}
+.skin img{width:100%;height:62px;object-fit:cover;object-position:top center;display:block;background:#fff;border-radius:7px}
+.skin .skin-emoji{height:62px;display:flex;align-items:center;justify-content:center;font-size:33px}
+.skin b{display:block;font-size:12.5px;margin-top:5px}
+.skin.active{border-color:#ffcc33;background:rgba(255,204,51,.13);transform:none}
+#startOverlay .skins{margin-top:38px}
+.start-go{border-radius:999px;box-shadow:none;font-size:18px;margin-top:34px;padding:14px 46px}
+.start-go:active{transform:none;box-shadow:none}
+@media(max-height:700px){
+ #startOverlay .start-title{font-size:38px}
+ .start-h{margin:20px 0 8px}
+ .skin img,.skin .skin-emoji{height:48px}
+ .start-go{margin-top:22px;padding:12px 38px}
+}
+</style>
+<style>
+/* ===== 底部 UI 全撤 + 右上角小暂停钮（本轮）：游戏画面底部不再放任何 UI，赛道直接延伸到屏幕底边；
+   换道仍是点屏幕左右半边 / A·D 键，不受影响。暂停入口 = 工具栏行最右端一个小圆钮，
+   位于右上角状态文字行的正下方，不与得分/时间/错误/护盾/最佳/金币文字重叠；
+   只在进行中（body.playing，含暂停态）出现，点开的暂停菜单收齐全部功能。 ===== */
+.pause-fab{pointer-events:auto;margin-left:auto;flex:0 0 auto;width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(20,22,46,.55);color:#fff;font-size:15px;line-height:1;padding:0;display:none;align-items:center;justify-content:center}
+body.playing .pause-fab{display:flex}
+.pause-fab:active{background:rgba(20,22,46,.85)}
+/* 闪身值细金条：得分正下方、高 4px，无文字；增益中满格闪烁 */
+.flashbar{width:min(104px,23vw);height:4px;background:rgba(0,0,0,.45);border-radius:99px;margin-top:5px;overflow:hidden;box-shadow:0 0 3px rgba(0,0,0,.55)}
+.flashbar i{display:block;height:100%;width:0%;background:#ffcc33}
+.flashbar.boosting i{width:100%;animation:flashBlink .5s linear infinite alternate}
+@keyframes flashBlink{from{opacity:1}to{opacity:.3}}
+/* 金币回血飘字：爱心处绿色 +1，DOM 层飘字（与右上角爱心同一位置），不占版面 */
+.hud-line{position:relative}
+.heal-float{position:absolute;right:2px;top:-4px;color:#2ee66b;font-weight:900;font-size:19px;line-height:1;opacity:0;pointer-events:none;text-shadow:0 0 4px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.9);z-index:5}
+.heal-float.show{animation:healFloatUp 1.15s ease-out forwards}
+@keyframes healFloatUp{0%{opacity:0;transform:translateY(8px)}18%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+@media(prefers-color-scheme:light){.pause-fab{background:rgba(255,255,255,.6);color:#19192e;border-color:rgba(0,0,0,.18)}}
+</style>
+</head>
+<body class="start-open">
+<div class="wrap">
+  <div class="chrome">
+  <div class="hudrow">
+    <div class="hud-score"><span class="hud-lab">得分</span><b id="score">0</b><div class="flashbar" id="flashBar"><i id="flashFill"></i></div></div>
+    <div class="hud-side">
+      <div class="hud-line"><span class="hud-lab">时间</span> <b id="time">0.0s</b><span class="hud-sep">·</span><span class="hud-lab">错误</span> <b class="err-b"><span id="errors">0</span>/3 <span class="hearts" id="hearts">❤️❤️❤️</span></b><span class="heal-float" id="healFloat" aria-hidden="true"></span></div>
+      <div class="hud-line"><span id="shieldStat"><span class="hud-lab">护盾</span> <b id="shieldText">无</b></span><span class="hud-sep">·</span><span class="hud-lab">最佳</span> <b id="best">0</b><span class="hud-sep">·</span><span class="hud-lab">金币</span> <b><span id="coins">0</span>🪙</b></div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="tbtn start" id="mainStartBtn">▶ 开始</button>
+    <button class="pause-fab" id="pauseFab" aria-label="暂停">⏸</button>
+  </div>
+  </div>
+
+  <div class="layout">
+    <div class="game-card">
+      <canvas id="game" width="720" height="880"></canvas>
+
+      <!-- Start overlay：极简版——只留标题 + 三张选角卡（仅皮肤名） + 开始按钮，别无其他文字 -->
+      <div class="overlay" id="startOverlay">
+        <div class="start-in">
+          <h1 class="start-title">双雄争霸</h1>
+          <div class="skins" id="skins">
+            <button class="skin active" data-skin="0"><span class="skin-emoji">🏃</span><b>火柴人</b></button>
+            <button class="skin" data-skin="1"><img src="assets/skin-doubao-card.png" alt="豆包皮肤：黑西装女孩，黑色短发低发髻、大而圆的深色眼睛、淡腮红，黑西装白衬衫配黑色短裙和细高跟鞋"><b>豆包</b></button>
+            <button class="skin" data-skin="2"><img src="assets/skin-nailong-card.png" alt="奶龙皮肤：胖乎乎的亮黄色小龙，奶白肚皮、头顶单个金色小角、绿色大眼睛"><b>奶龙</b></button>
+          </div>
+          <button class="bigbtn start-go" id="startBtn">▶ 开始</button>
+        </div>
+      </div>
+
+      <!-- Game over overlay -->
+      <div class="overlay hidden" id="overOverlay">
+        <div style="font-size:38px">🏁</div>
+        <h2>比赛结束！</h2>
+        <p id="overText">得分 0</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <button class="bigbtn" id="againBtn">↻ 再来一局</button>
+          <button class="ghostbtn" id="backBtn">换角色 / 回开始</button>
+        </div>
+      </div>
+
+      <!-- Pause overlay：全部功能收进这一个菜单——继续 / 重新开始 / 设置 / 说明 / 回开始页 -->
+      <div class="overlay hidden" id="pauseOverlay">
+        <h2>⏸ 已暂停</h2>
+        <p>两个火柴人都停好了，喘口气。</p>
+        <button class="bigbtn" id="resumeBtn">▶ 继续游戏</button>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center;max-width:420px">
+          <button class="ghostbtn" id="pauseRestartBtn">↻ 重新开始</button>
+          <button class="ghostbtn" id="pauseSettingsBtn">⚙️ 设置</button>
+          <button class="ghostbtn" id="pauseHelpBtn">❓ 说明</button>
+          <button class="ghostbtn" id="pauseBackBtn">🏠 回开始页</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 说明弹层：教学、操作、规则、语音对应表全收在这里 -->
+<div class="sheet hidden" id="helpSheet">
+  <div class="sheet-card">
+    <h2>❓ 说明</h2>
+    <p>一个人，同时指挥两个火柴人在跑道上跑：躲开路障、吃金币、捡护盾，坚持越久跑得越快、得分越高。</p>
+    <h3>🎮 操作方法</h3>
+    <ul>
+      <li><b style="color:#ff5a6a">红方火柴人（左）</b>：点/轻触屏幕左半边，或按 <span class="kbd">A</span> / <span class="kbd">←</span></li>
+      <li><b style="color:#6ea8ff">蓝方火柴人（右）</b>：点/轻触屏幕右半边，或按 <span class="kbd">D</span> / <span class="kbd">→</span></li>
+      <li>每人只有 2 条道，一点就换一条：先把一只脚迈到旁边的跑道上，身体再跟过去，身后拖出一串残影</li>
+      <li>点右上角的 <b>⏸</b> 小按钮或按 <span class="kbd">空格</span> 暂停 / 继续；暂停菜单里有重新开始、设置、说明和回开始页</li>
+    </ul>
+    <h3>🎯 规则</h3>
+    <ul>
+      <li>🟥🟨 红黄条纹路障要躲开：无护盾撞到记 1 次错误，累计错 3 次结束</li>
+      <li>🛡️ 青色护盾：捡到后下一次碰撞先消耗护盾挡掉、不记错误 — 护盾用掉就没了，不是无敌</li>
+      <li>🪙 金币 +20 分，只响一声清脆铃音，没有任何人声；本局累计每吃满 20 枚金币立即回 1 格血（错误 −1，爱心 +1，爱心处有绿色「+1」提示）；满血时该次回复溢出作废、不顺延。结算时金币再按 1 枚 = 10 积分换算，最终积分 = 局内得分 + 金币换算分 + 评级奖励（极限躲避次数 ×20、金币效率最高 +150、最长无伤每 1000 分 +50），最佳按最终积分记</li>
+      <li>⚡ 闪身值（得分下方金色细条）：每次极限闪避 +100/6，连续 6 次满格立即触发 3 秒增益——期间无敌穿障、残影放大、两名跑者金色描边；受到一次伤害（护盾挡下也算）闪身值清零重数。得分到 4500 后进入主题段轮换：障碍段（障碍更密）→ 足球段（踢球更频）→ 狗熊段（狗熊更频），每段 20 秒循环</li>
+      <li>🌀 子弹时间：障碍逼到 <b>80px</b> 内才换道躲开（超极限闪避）触发 0.3 秒慢动作——全场速度降到 0.35 倍、画面边缘泛淡蓝光晕，你的换道操作不减速；触发后 1.5 秒冷却，这次闪避照常计入闪身值</li>
+      <li>⚽ 屏幕中上方的浪子会起脚踢球，足球贴地斜着滚进赛道，是移动障碍：撞到记 1 次错误，有护盾先耗护盾</li>
+      <li>🐻 狗熊会占住一条道，还会周期性哆嗦抖毛，它占的道过不去，撞到记 1 次错误</li>
+      <li>🐻🪙 狗熊每次哆嗦抖毛会抖落 5 枚金币、呈小弧线散到附近车道（同一只熊最多掉 2 次），落地后和普通金币一样能吃、能攒 20 币回血、计入结算与金币效率</li>
+      <li>🟣 换位门：紫色漩涡门（约每 25–40 秒一个），任一跑者碰到后两名跑者瞬间互换左右位置——不计错误、不掉护盾，换位后 1.5 秒内不重复触发；绝境时故意撞门可把两边位置对调脱困</li>
+      <li>速度随积分上升：积分到 <b>4500 分</b>时速度封顶、之后恒定不再加速；得分 = 存活时间分 + 金币分 + 极限躲避奖励</li>
+      <li>🎨 皮肤在开始页选（火柴人 / 豆包 / 奶龙），左右两名跑者同时换装，只换外观——碰撞、速度、规则全不变，选择会被记住</li>
+    </ul>
+    <h3>🔊 动作与语音对应表</h3>
+    <ul>
+      <li>⚡ <b>极限躲避</b>：普通换道不会响；只有障碍物（路障、狗熊、足球同一标准）进入火柴人身前 <b>200px 内</b>（约 2 个火柴人身高）时换道躲开，必响专属语音并同时弹「⚡ 极限躲避！」提示；超过 200px 不触发。险过还有「极限躲避 +5」分</li>
+      <li>⚽ <b>浪子踢球</b>：浪子起脚踢球那一刻响「浪子踢球」</li>
+      <li>🐻 <b>狗熊哆嗦毛</b>：狗熊开始哆嗦抖毛时响「狗熊哆嗦毛」；同一只熊只响一次，多只熊同时哆嗦也只响一声、不连播</li>
+      <li>语音只按动作触发：开局不响、不循环。金币只有铃音、没有人声</li>
+      <li><b>只有语音能打断语音</b>：新一句语音立即打断上一句，不重叠、不排队；但“嗖、砰、沙沙、铃音”等音效不打断语音，语音也不打断音效，两条通道可以同时响、互不干扰。暂停/结束/静音会立即停掉当前语音</li>
+    </ul>
+    <h3>👤 角色（开始前选）</h3>
+    <ul>
+      <li>🏃 疾风跑团：迈步换道更快更跟手</li>
+      <li>🐱 护盾跑团：开局自带 1 个护盾</li>
+      <li>🤖 金币跑团：金币得分 +50%（每个 30 分）</li>
+    </ul>
+    <h3>💡 双人小技巧</h3>
+    <p>眼睛别只盯一个人：先扫一眼两边哪边有路障，优先动有危险的那个。两边同时来路障时，左右手（或 A / D）一起按。障碍都逼到眼前了才换道，还能多赚「极限躲避 +5」。</p>
+    <p>最佳分是本次打开期间的本机记录；刷新页面后重新计数，专心挑战这一轮的自己。</p>
+    <button class="sheet-close" id="helpClose">关闭 · 回到游戏</button>
+  </div>
+</div>
+
+<!-- 设置弹层：所有可调选项收在这里 -->
+<div class="sheet hidden" id="settingsSheet">
+  <div class="sheet-card">
+    <h2>⚙️ 设置</h2>
+    <h3>🔊 声音</h3>
+    <div class="setrow">
+      <button class="ghostbtn" id="soundBtn" style="background:var(--card2);color:var(--text);border-color:var(--line)">🔊 语音开</button>
+    </div>
+    <p>静音会同时关掉语音和所有小音效；正在播的语音会立即停掉。角色在点「开始」前的选角一步里换。</p>
+    <h3>⏯ 本局控制</h3>
+    <div class="setrow">
+      <button class="ghostbtn" id="pauseBtn" style="background:var(--card2);color:var(--text);border-color:var(--line)">⏸ 暂停</button>
+      <button class="ghostbtn" id="restartBtn" style="background:var(--card2);color:var(--text);border-color:var(--line)">↻ 重开</button>
+    </div>
+    <div class="progress"><i id="speedBar"></i></div>
+    <p class="small">速度等级 <span id="speedLv">1</span> · 积分越高跑得越快，4500 分封顶</p>
+    <button class="sheet-close" id="settingsClose">关闭 · 回到游戏</button>
+  </div>
+</div>
+
+<audio id="voice" preload="auto"></audio>
+<audio preload="auto" src="assets/voice-shan.mp3" style="display:none"></audio>
+<audio preload="auto" src="assets/voice-langzi.mp3" style="display:none"></audio>
+<audio preload="auto" src="assets/voice-gouxiong.mp3" style="display:none"></audio>
+<script>
+var canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+var voiceEl=document.getElementById('voice');var muted=false;
+var VOICE_SRC={shan:'assets/voice-shan.mp3',langzi:'assets/voice-langzi.mp3',gouxiong:'assets/voice-gouxiong.mp3'};
+var W=720,H=880;
+// 全屏自适应：画布元素铺满视口，逻辑画面（720×880）按 viewScale 等比缩放、居中绘制，
+// 手机竖屏与电脑横屏都不变形、不裁切关键元素；多余区域由 JS 填草地色。
+var viewW=720,viewH=880,viewDpr=1,viewScale=1,viewOffX=0,viewOffY=0;
+var BASE_H=880,lastCW=0,lastCH=0,pendCW=0,pendCH=0,pendN=0;
+// 移动端遮挡修复：CAR_OFF=火柴人基线距画布底边的逻辑距离（抬高到控制垫之上完整可见）；
+// wandererY=浪子纵坐标：固定贴画面绝对顶部（见 resizeGame），不随顶部 HUD 高度下移
+var CAR_OFF=224,wandererY=68;
+function syncAppHeight(){
+ var vv=window.visualViewport;
+ var h=vv?vv.height:window.innerHeight;
+ if(h)document.documentElement.style.setProperty('--app-h',h+'px');
+}
+function resizeGame(){
+ syncAppHeight();
+ // 视口尺寸直接取 visualViewport/innerWidth，不再依赖 canvas 自身的布局高度：
+ // 此前 canvas 的 CSS 高度被旧规则压回按宽高比算出的 477px，resize 读到的就是 477，
+ // 逻辑画面只能画满上半屏、下方露底。本函数同时把 canvas 的行内宽高钉死为视口尺寸。
+ var vv=window.visualViewport;
+ viewW=Math.round(vv?vv.width:window.innerWidth);
+ viewH=Math.round(vv?vv.height:window.innerHeight);
+ if(!viewW||!viewH){var r=canvas.getBoundingClientRect();viewW=Math.round(r.width);viewH=Math.round(r.height);}
+ if(!viewW||!viewH)return;
+ lastCW=viewW;lastCH=viewH;
+ viewDpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.style.width=viewW+'px';canvas.style.height=viewH+'px';
+ canvas.width=Math.round(viewW*viewDpr);canvas.height=Math.round(viewH*viewDpr);
+ // 竖长屏（手机）：逻辑高度 H 按视口宽高比精确拉长到正好铺满（不设上限截顶），
+ // 缩放只按宽度算，画面上下不留信箱边、底部不留黑区，赛道/火柴人仍等比不变形；
+ // 横屏与桌面保持 720×880 居中等比，表现不变。
+ if(viewH/viewW>BASE_H/W){H=Math.round(W*viewH/viewW);viewScale=viewW/W;}
+ else{H=BASE_H;viewScale=Math.min(viewW/W,viewH/H);}
+ viewOffX=(viewW-W*viewScale)/2;viewOffY=(viewH-H*viewScale)/2;
+ // 浪子固定站在画面绝对顶部中央：纵坐标写死在顶边区域（头顶距顶约 18 逻辑px、脚与草台贴顶约 100 逻辑px），
+ // 不再按顶部 chrome 高度下推——两角积分是 DOM 纯文字、只占左右上角，中央顶部整块留给他；
+ // 他在 draw() 最后绘制（实体裁剪之后），始终在所有元素之上完整可见。开始页与游戏中同一坐标。
+ wandererY=68;
+ buildStaticLayer(); // 尺寸变了才重建静态层缓存（路面/边线/分区色/标签），每帧只 blit
+}
+// ===== 静态层缓存 + 精灵预渲染 =====
+// 路面、分区色、边线、顶部标签等静态元素在 resize 时预渲染到离屏 canvas，每帧只 drawImage 一次；
+// 路障条纹与金币预渲染成精灵，绘制时 blit，避免逐实体 clip/save/restore 与重复描边。
+var staticCanvas=null,barrierSprite=null,coinSprite=null,laneDivX=[227,492];
+var headSprite=null,bearSprite=null,waveSprite=null,shieldSprite=null,faceSprite=null,gateSprite=null;
+function buildStaticLayer(){
+ if(!staticCanvas)staticCanvas=document.createElement('canvas');
+ staticCanvas.width=W;staticCanvas.height=H;
+ var c=staticCanvas.getContext('2d');
+ c.fillStyle='#17351f';c.fillRect(0,0,W,H); // grass base
+ c.fillStyle='#2b2d42';c.fillRect(70,0,580,H); // road
+ c.fillStyle='rgba(255,59,78,0.10)';c.fillRect(70,0,290,H); // side tints: red left, blue right
+ c.fillStyle='rgba(47,123,255,0.12)';c.fillRect(360,0,290,H);
+ c.fillStyle='#ff3b4e';c.fillRect(70,0,7,H); // outer edges
+ c.fillStyle='#2f7bff';c.fillRect(643,0,7,H);
+ // 顶部不再画「🔴 红方跑道 / 🔵 蓝方跑道」文字标签：它们正好落在 HUD 悬浮层后面、只露出一点红蓝色块造成遮挡感，已移除
+}
+function buildSprites(){
+ if(barrierSprite)return;
+ barrierSprite=document.createElement('canvas');barrierSprite.width=118;barrierSprite.height=38;
+ var c=barrierSprite.getContext('2d');c.translate(3,3);
+ c.save();c.beginPath();c.roundRect(0,0,112,32,7);c.clip();
+ for(var s=-1;s<5;s++){c.fillStyle=s%2===0?'#e63946':'#ffcc33';c.beginPath();c.moveTo(s*28,32);c.lineTo(s*28+14,0);c.lineTo(s*28+28,0);c.lineTo(s*28+14,32);c.closePath();c.fill();}
+ c.restore();c.strokeStyle='#7a0d18';c.lineWidth=3;c.beginPath();c.roundRect(0,0,112,32,7);c.stroke();
+ coinSprite=document.createElement('canvas');coinSprite.width=44;coinSprite.height=44;
+ var k=coinSprite.getContext('2d');
+ k.beginPath();k.arc(22,22,19,0,Math.PI*2);k.fillStyle='#ffcc33';k.fill();k.strokeStyle='#c78f00';k.lineWidth=3;k.stroke();
+ k.fillStyle='#7a5200';k.font='bold 19px sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText('¥',22,23);
+ // 表情字形精灵：😎/🐻/🛡️/😏/〰️ 这类彩色 emoji 每帧 fillText 在手机上要重新栅格化、是热路径里最贵的绘制之一，
+ // 全部在初始化时预渲染一次，逐帧只 drawImage 贴图；狗熊整只（身子+肚皮+脚掌+脸）也合成一张精灵
+ headSprite=document.createElement('canvas');headSprite.width=34;headSprite.height=34;
+ var hc=headSprite.getContext('2d');hc.font='21px serif';hc.textAlign='center';hc.textBaseline='middle';hc.fillText('😎',17,18);
+ faceSprite=document.createElement('canvas');faceSprite.width=36;faceSprite.height=36;
+ var fc=faceSprite.getContext('2d');fc.font='24px serif';fc.textAlign='center';fc.textBaseline='middle';fc.fillText('😏',18,19);
+ waveSprite=document.createElement('canvas');waveSprite.width=28;waveSprite.height=22;
+ var wc=waveSprite.getContext('2d');wc.font='13px serif';wc.textAlign='center';wc.textBaseline='middle';wc.fillText('〰️',14,11);
+ shieldSprite=document.createElement('canvas');shieldSprite.width=52;shieldSprite.height=52;
+ var sc=shieldSprite.getContext('2d');
+ sc.beginPath();sc.arc(26,26,23,0,Math.PI*2);sc.fillStyle='#2ee6c8';sc.fill();sc.strokeStyle='#fff';sc.lineWidth=3;sc.stroke();
+ sc.font='21px serif';sc.textAlign='center';sc.textBaseline='middle';sc.fillText('🛡️',26,27);
+ bearSprite=document.createElement('canvas');bearSprite.width=120;bearSprite.height=104;
+ var bc=bearSprite.getContext('2d'); // 锚点 (60,47)：内部坐标 = 游戏坐标 + (60,47)，与原逐帧画法逐像素一致
+ bc.fillStyle='#7a4a21';bc.beginPath();bc.ellipse(60,61,40,38,0,0,Math.PI*2);bc.fill();
+ bc.fillStyle='#a9743a';bc.beginPath();bc.ellipse(60,71,22,24,0,0,Math.PI*2);bc.fill();
+ bc.fillStyle='#7a4a21';bc.beginPath();bc.arc(36,81,10,0,Math.PI*2);bc.arc(84,81,10,0,Math.PI*2);bc.fill();
+ bc.font='42px serif';bc.textAlign='center';bc.textBaseline='middle';bc.fillText('🐻',60,21);
+ // 换位门精灵：紫色门框 + 深紫漩涡心 + 白色 ⇄ 符号，与红黄条纹路障一眼区分；逐帧只 blit + 叠一层旋转弧光
+ gateSprite=document.createElement('canvas');gateSprite.width=96;gateSprite.height=110;
+ var gc=gateSprite.getContext('2d');
+ gc.fillStyle='#5b21b6';gc.beginPath();gc.roundRect(5,3,86,104,17);gc.fill();
+ gc.strokeStyle='#c084fc';gc.lineWidth=3;gc.beginPath();gc.roundRect(5,3,86,104,17);gc.stroke();
+ gc.fillStyle='#2e1065';gc.beginPath();gc.ellipse(48,55,29,39,0,0,Math.PI*2);gc.fill();
+ gc.strokeStyle='#d8b4fe';gc.lineWidth=3;gc.beginPath();gc.arc(48,55,19,0.4,2.4);gc.stroke();
+ gc.beginPath();gc.arc(48,55,12,Math.PI+0.4,Math.PI+2.4);gc.stroke();
+ gc.fillStyle='#ffffff';gc.font='bold 25px sans-serif';gc.textAlign='center';gc.textBaseline='middle';gc.fillText('⇄',48,57);
+}
+// 4 lanes: red side lanes 0,1 ; blue side lanes 2,3 (indices into laneXs)
+var laneXs=[150,305,415,570];
+var teams=[
+ {name:'疾风跑团',desc:'两个火柴人迈步换道更快、更跟手。',anim:0.30,startShield:false,coinMul:1},
+ {name:'护盾跑团',desc:'开局自带 1 个护盾，第一次撞路障不记错误。',anim:0.20,startShield:true,coinMul:1},
+ {name:'金币跑团',desc:'吃金币得分 +50%（每个 30 分）。',anim:0.20,startShield:false,coinMul:1.5}
+];
+var selectedChar=0;
+// ===== 皮肤（本轮）：只换外观——碰撞体积/速度/生成/规则与默认火柴人完全一致 =====
+// 两款图片皮肤是构建期已抠除白底的透明精灵图（assets/skin-*-sprite.png），页面加载时预解码成 Image 常驻，
+// 逐帧只 drawImage 贴图 + 位移/倾摆变换，禁止逐帧重绘或逐帧处理图片。选择存 localStorage 记住。
+var SKINS=[
+ {name:'火柴人',desc:'经典款，红蓝统一队色'},
+ {name:'豆包',desc:'黑西装女孩：黑色短发低发髻、大眼睛淡腮红，黑西装白衬衫配短裙细高跟',src:'assets/skin-doubao-sprite.png'},
+ {name:'奶龙',desc:'胖乎乎亮黄小龙，奶白肚皮、头顶单个金色小角、绿色大眼睛、棕色小爪',src:'assets/skin-nailong-sprite.png'}
+];
+var skinIdx=0;
+try{var _raw=localStorage.getItem('ssb-skin');if(_raw!==null){var _sk=parseInt(_raw,10);if(localStorage.getItem('ssb-skin-v')==='2'){if(_sk>=0&&_sk<SKINS.length)skinIdx=_sk;}else{var _map={0:0,1:0,2:1,3:2};skinIdx=(_sk in _map)?_map[_sk]:0;try{localStorage.setItem('ssb-skin',String(skinIdx));localStorage.setItem('ssb-skin-v','2');}catch(e2){}}}}catch(e){}
+var skinImgs={};
+SKINS.forEach(function(s,i){if(s.src){var im=new Image();im.src=s.src;skinImgs[i]=im;}});
+function skinReady(){return skinIdx>0&&!!skinImgs[skinIdx]&&skinImgs[skinIdx].complete&&skinImgs[skinIdx].naturalWidth>0;}
+// ===== 图片皮肤分层（本轮）：豆包/奶龙各拆成 身体/左腿/右腿 三张全画布图层（与原精灵同尺寸同坐标系，偏移均为 0），
+// 运行时先画双腿（绕髋部支点旋转+纵向伸缩）、再画身体盖住腿根接缝，腿由此能随跑动相位交替摆动。
+// 图层由原精灵像素拆分（豆包在 417×1519 全分辨率抠图上拆分后缩放到 82×300；奶龙在原 233×300 上沿平滑弧线拆分），
+// 不重画形象；对齐元数据见 assets/skin-layers.json（支点=精灵坐标系中的髋部旋转中心）。整图精灵仍保留：选角卡继续用整图卡面，
+// 分层图未加载完时跑者本体也先回退整图绘制，加载完成后自动切换分层。
+var SKIN_LAYERS={
+ 1:{w:82,h:300,body:'assets/skin-doubao-body.png',legL:'assets/skin-doubao-legl.png',legR:'assets/skin-doubao-legr.png',pivL:[29,178],pivR:[53,178],amp:1},
+ 2:{w:233,h:300,body:'assets/skin-nailong-body.png',legL:'assets/skin-nailong-legl.png',legR:'assets/skin-nailong-legr.png',pivL:[74,240],pivR:[186,230],amp:2.1}
+};
+var skinLayerImgs={};
+Object.keys(SKIN_LAYERS).forEach(function(k){var L=SKIN_LAYERS[k],o={};['body','legL','legR'].forEach(function(p){var im=new Image();im.src=L[p];o[p]=im;});skinLayerImgs[k]=o;});
+function skinLayersReady(){var o=skinLayerImgs[skinIdx];if(!o)return false;return o.body.complete&&o.body.naturalWidth>0&&o.legL.complete&&o.legL.naturalWidth>0&&o.legR.complete&&o.legR.naturalWidth>0;}
+var state='menu';
+var redLane=0, blueLane=0; // 0/1 within own side
+var redHalf=0, blueHalf=1; // 两跑者当前所在半幅（0=左/1=右）：默认红左蓝右，换位门互换后随之对调；子道位置一律按 laneXs[half*2+lane] 取
+var redX=laneXs[0], blueX=laneXs[2]; // animated positions
+var score=0,best=0,coins=0,errors=0,hasShield=false,elapsed=0,speed=260;
+var objects=[]; // {side:0 red/1 blue, lane:0/1, y, type:'barrier'|'coin'|'shield', hit}
+var spawnT=0,shieldT=6,lastTime=0,roadOff=0,shake=0,flashRed=0,flashCyan=0,invUntil=0,bob=0;
+var ghosts=[]; // 闪身步残影 {x,side,t}
+var floats=[]; // 漂浮提示文字 {x,y,text,color,t}
+var furs=[];   // 狗熊甩出的毛发粒子 {x,y,vx,vy,t}
+var ball=null,ballT=5,kickT=0,kickDir=1; // 浪子足球 {x,y,vx,vy,flashDone} + 起脚动画计时/方向
+var ballObj={x:0,y:0,vx:0,vy:0,rot:0,hop:0,flashDone:false}; // 足球单例复用：踢出时填字段、消失时 ball 置 null，对象本身不新建
+// ===== 速度按积分封顶（本轮）：速度只随积分上升，积分到 SPEED_CAP_SCORE(4500) 时到达上限、之后恒定 =====
+// 折算口径：得分主项是存活分 32/秒，攒到 4500 分的典型时刻 ≈ 4500/32 ≈ 140.6 秒；
+// 旧公式 speed=260+elapsed*7 在该时刻 = 260+7×140.6 ≈ 1244，即为上限 SPEED_MAX。
+// 斜率 SPEED_GAIN=(SPEED_MAX-260)/4500=7/32（每分），低分段 score≈32×elapsed 时与旧公式逐点等效、手感不变；
+// 映射在封顶点连续（min 钳制），无跳速；生成间距/速度等级改由 speed 反推，封顶后难度恒定。
+var SPEED_CAP_SCORE=4500,SPEED_MAX=260+7*(SPEED_CAP_SCORE/32),SPEED_GAIN=(SPEED_MAX-260)/SPEED_CAP_SCORE;
+var FLASH_RANGE=200; // 闪身步统一判定距离（画布 px，约 2 个火柴人身高）：固定常量，不随速度变化
+// ===== 闪身值 + 双控增益（新口径）：每次闪身步 +100/6（6 格口径），连续 6 次满格 100 立即触发 3 秒增益——
+// 期间无敌（碰撞不计错误、不耗护盾，穿过给穿透火花）、残影放大加亮、双跑者金色描边；增益中不再累积；
+// 受到一次伤害（撞障/被球，护盾挡下也算）闪身值清零重数；无时间衰减；增益结束归零重新累积。
+// 奶龙「闪身 3 次免撞」是独立计数（nailongFlashes/bearBank），与本 6 次口径并行、互不影响。
+var FLASH_STEP=100/6,BOOST_MS=3000;
+var flashMeter=0,boostUntil=0; // boostUntil 为 performance.now() 时间戳，0=未激活
+// ===== 金币回血（新口径）：本局累计金币每满 20 的倍数节点触发一次回血判定——有伤则错误 −1；
+// 满血（错误 0）时该次回复溢出作废、节点不顺延（计数仍按累计金币的 20 倍数走，下个节点再判定）。
+var COIN_HEAL_EVERY=20;
+function boosting(){return performance.now()<boostUntil;}
+// ===== 隐藏评级统计（本轮）：局内暗记，结算时展开加分 =====
+var flashCount=0;      // 本局闪身步触发总次数
+var coinsSpawned=0;    // 本局出现的金币总数（效率分母；吃到的就是既有 coins）
+var noHurtBest=0,noHurtStart=0; // 最长连续无伤距离（以局内得分计）：当前段起点分数 + 历史最长
+// ===== 封顶后主题段（本轮）：局内得分 ≥4500 后每 20 秒轮换 障碍段→足球段→狗熊段→障碍段……；4500 前生成节奏与现状完全一致
+var SEG_NAMES=['障碍段','足球段','狗熊段'];
+var segIdx=-1,segT=0,bearSegT=0,segBanner='',segBannerT=0; // segIdx=-1 表示尚未进入主题段
+// ===== 奶龙专属（本轮）：与闪身值共用闪身步触发、独立记账——每 3 次闪身攒 1 次「免撞」额度（最多存 1 次、不叠加），
+// 仅免狗熊对撞（不计错误、不掉护盾，金光挡隔+短震屏）；撞路障/足球不免。火柴人/豆包无此机制。
+var nailongFlashes=0,bearBank=0;
+// ===== 豆包专属（本轮）：金币拾取半径为其他皮肤的 1.6 倍，外缘磁吸半径 ≈ 拾取半径 ×1.8，金币平滑靠拢后被吃掉；
+// 只对金币生效，障碍物判定半径不放大。火柴人/奶龙无此机制。
+var COIN_MAGNET_R=150; // ≈ 83.2（52×1.6）×1.8，取整 150（小于车道间距 155，不会把整条邻道金币吸过来）
+var pendingFlash=[]; // 闪身保险快照 {o,x,deadline}：换道前距离曾 ≤FLASH_RANGE 的障碍，0.3 秒内擦身而过时补触发一次
+var redStep=null,blueStep=null; // 换道两段动画 {fromX,toX,t,dur}：先迈一只脚，身体再跟过去
+var redGhostMarks=[],blueGhostMarks=[]; // 换道过程中生成残影的进度点
+var runPhase=0; // 奔跑摆腿相位
+// ===== 对象池：障碍/金币/护盾/狗熊、残影、漂浮字、毛发粒子、闪身快照全部 acquire/release 复用，热循环零新建对象 =====
+var objPool=[];
+function setRanges(o){if(o.type==='gate'){o.yRange=58;o.xRange=52;o.lead=34;}else if(o.type==='bear'){o.yRange=68;o.xRange=64;o.lead=50;}else if(o.type==='coin'){o.yRange=58;o.xRange=52;o.lead=22;}else if(o.type==='shield'){o.yRange=58;o.xRange=52;o.lead=23;}else{o.yRange=58;o.xRange=52;o.lead=19;}} // hitbox 存对象上的纯数字字段，碰撞时不再逐帧算；lead=实体下缘距中心距离，顶部淡入按它算
+function acquireObj(){var o=objPool.pop();if(!o)o={side:0,lane:0,y:0,type:'barrier',hit:false,passed:false,flashDone:false,shOn:false,voiced:false,yRange:58,xRange:52,lead:19,mx:0};o.side=0;o.lane=0;o.y=SPAWN_Y;o.type='barrier';o.hit=false;o.passed=false;o.flashDone=false;o.shOn=false;o.voiced=false;o.mx=0;o.drops=0;o.dropT=1;o.dropFromX=0;return o;} // mx=金币磁吸横向偏移（仅豆包磁吸时非零）；drops=狗熊已掉币次数（上限 2）；dropT/dropFromX=抖落金币的弧线散落进度/起点 X（1=已落地）
+function releaseObj(o){objPool.push(o);}
+var ghostPool=[],floatPool=[],furPool=[],pfPool=[];
+// 特效/实体数量硬上限：粒子、残影、漂浮字、场上实体都封顶，高速时特效不再随事件膨胀挤爆帧预算
+var MAX_OBJECTS=30,MAX_FURS=44,MAX_GHOSTS=20,MAX_FLOATS=10;
+// 自适应画质：fxEma=帧耗时滑动均值（ms），每 90 帧评估一次；>19ms 逐级降特效（2→1→0），<14.5ms 逐级恢复
+var fxLevel=2,fxEma=16,fxCheckN=0;
+// 狗熊语音去重：一只熊整个存活期最多点火一次（voiced 标记，对象池复用时重置）；
+// 多只熊同屏时再加全局最小间隔门，间隔内的点火直接跳过——不叠播、不连播
+var lastBearVoiceMs=-1e9,BEAR_VOICE_GAP=2800;
+function spawnGhost(x,side){if(ghosts.length>=MAX_GHOSTS)return;if(fxLevel===0&&Math.random()<0.5)return;var g=ghostPool.pop()||{x:0,side:0,t:0};g.x=x;g.side=side;g.t=1;ghosts.push(g);}
+function spawnFur(x,y){if(furs.length>=MAX_FURS)return;var f=furPool.pop()||{x:0,y:0,vx:0,vy:0,t:0,gold:0};f.x=x+(Math.random()-0.5)*56;f.y=y+(Math.random()-0.5)*56;f.vx=(Math.random()-0.5)*46;f.vy=-24-Math.random()*36;f.t=1;f.gold=0;furs.push(f);}
+function spawnSparks(x,y){ // 增益无敌穿透火花：复用毛发粒子池（gold 标记区分金色），总量同样受 MAX_FURS 封顶
+ for(var i=0;i<6;i++){if(furs.length>=MAX_FURS)return;var f=furPool.pop()||{x:0,y:0,vx:0,vy:0,t:0,gold:0};var a=Math.random()*Math.PI*2,sp=60+Math.random()*90;f.x=x+(Math.random()-0.5)*30;f.y=y+(Math.random()-0.5)*20;f.vx=Math.cos(a)*sp;f.vy=Math.sin(a)*sp-30;f.t=0.55;f.gold=1;furs.push(f);}
+}
+function pushPending(o,isBall,x,deadline){var p=pfPool.pop()||{o:null,isBall:false,x:0,deadline:0};p.o=o;p.isBall=isBall;p.x=x;p.deadline=deadline;pendingFlash.push(p);}
+function clearPooled(list,pool){for(var i=0;i<list.length;i++)pool.push(list[i]);list.length=0;}
+function refillMarks(m){ // 残影生成点：豆包/奶龙 8 个进度点（原 4 个加密一倍）；火柴人再密一档 11 个点，紧贴轨迹；总量仍受 MAX_GHOSTS 对象池上限封顶
+ if(skinIdx===0){m.length=0;var pts=[0.04,0.13,0.22,0.31,0.40,0.49,0.58,0.67,0.76,0.85,0.94];for(var i=0;i<pts.length;i++)m[i]=pts[i];}
+ else{m.length=0;m[0]=0.05;m[1]=0.17;m[2]=0.29;m[3]=0.41;m[4]=0.53;m[5]=0.65;m[6]=0.77;m[7]=0.89;}
+}
+function addFloat(x,y,text,color,dur){if(floats.length>=MAX_FLOATS)return;var f=floatPool.pop()||{x:0,y:0,text:'',color:'#ffcc33',t:0};f.x=x;f.y=y;f.text=text;f.color=color||'#ffcc33';f.t=dur||1.4;floats.push(f);}
+var audioCtx=null;
+// 长跑卡顿根因修复：音效节点（osc/src+filter+gain）以前只 stop 从不 disconnect，播完的节点链一直挂在
+// sfxBus 音频图上随游玩时长单调累积（实测 300 秒新建 1172 个 GainNode 不回收），音频渲染与 GC 压力越玩越大。
+// 现在每条链都在 source 的 onended 里整链 disconnect，播完即归零，音频图恒回基线。
+function beep(f,d,type,v){try{if(muted)return;if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.value=v||0.07;o.connect(g);g.connect(sfxDest());o.onended=function(){try{o.disconnect();g.disconnect();}catch(e){}};o.start();g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+(d||0.1));o.stop(audioCtx.currentTime+(d||0.1));}catch(e){}}
+// ---- 与动作同步的合成小音效（叠加在原音频之上）----
+var _nb=null;
+function noiseBuf(){if(!_nb){var b=audioCtx.createBuffer(1,audioCtx.sampleRate*0.5,audioCtx.sampleRate);var d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;_nb=b;}return _nb;}
+function noiseSfx(dur,fType,f0,f1,vol,delay){try{if(muted)return;if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();var t=audioCtx.currentTime+(delay||0);var src=audioCtx.createBufferSource();src.buffer=noiseBuf();src.loop=true;var f=audioCtx.createBiquadFilter();f.type=fType;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+dur);var g=audioCtx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);src.connect(f);f.connect(g);g.connect(sfxDest());src.onended=function(){try{src.disconnect();f.disconnect();g.disconnect();}catch(e){}};src.start(t);src.stop(t+dur+0.05);}catch(e){}}
+function whoosh(){noiseSfx(0.08,'bandpass',750,3800,0.19,0);} // 闪身「嗖」：短促快速扫频，一闪即过（只在险境换道时触发）
+function stepSound(){noiseSfx(0.05,'lowpass',900,300,0.045,0);} // 普通换道：只有很轻的一下脚步声
+function thump(){try{if(muted)return;if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();var t=audioCtx.currentTime;var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(175,t);o.frequency.exponentialRampToValueAtTime(48,t+0.16);g.gain.setValueAtTime(0.3,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.2);o.connect(g);g.connect(sfxDest());o.onended=function(){try{o.disconnect();g.disconnect();}catch(e){}};o.start(t);o.stop(t+0.22);}catch(e){}noiseSfx(0.08,'lowpass',900,200,0.12,0);} // 踢球「砰」
+function whistleCheer(){try{if(muted)return;if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();var t=audioCtx.currentTime;[0,0.17].forEach(function(off){var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(2050,t+off);o.frequency.exponentialRampToValueAtTime(2650,t+off+0.09);g.gain.setValueAtTime(0.045,t+off);g.gain.exponentialRampToValueAtTime(0.001,t+off+0.12);o.connect(g);g.connect(sfxDest());o.onended=function(){try{o.disconnect();g.disconnect();}catch(e){}};o.start(t+off);o.stop(t+off+0.14);});}catch(e){}noiseSfx(0.55,'highpass',1200,1700,0.03,0.05);} // 口哨+欢呼
+function rustle(){noiseSfx(0.4,'highpass',2600,1700,0.055,0);noiseSfx(0.3,'bandpass',950,480,0.045,0.06);} // 狗熊抖毛「沙沙」
+// 语音规则：只保留念出文字的语音。三句原声已拆成三个独立片段文件（从原音频按已核对时间切分）：
+// 只含原音频 0.74–2.30s「闪身步」、10.04–12.06s「浪子踢球」、17.26–19.30s「狗熊哆嗦毛」三段，
+// 包括「lou dong kuang / 弄动矿」在内的无词 chant 已全部去掉；合成的无词吆喝（如「哟、哟」）也已删除。
+// 每段文件已把开头的低声留白剪紧（实测原片段开口前有 0.5–0.7 秒低声拖尾，是慢半拍的主因），
+// 淡入只留 0.015 秒，剪后 0.04–0.06 秒即开口。
+// ---- 动作语音：单一 voice 播道、按动作触发、绝不循环、零延迟感 ----
+// 页面加载后立即 fetch + decodeAudioData 把三句预解码成 AudioBuffer 常驻内存，
+// 并按采样振幅算出每段真正的开口起点（跳过编码器填充静音），触发时用
+// AudioBufferSourceNode 在动作起始帧同一帧 start()，不再现加载/现解码。
+// 若 buffer 还没解码完（极早期），退回 <audio> 元素播（已 preload 预热）。
+// ---- 打断规则（范围已明确）：只有语音能打断语音 ----
+// 语音走 voiceBus 单一播道：新一句语音立即 stop 上一句的 source，不重叠、不排队。
+// 音效（嗖/砰/沙沙/铃音等非人声）走完全独立的 sfxBus 通道，与语音可同时响、互不干扰：
+// 播音效从不调用 stopVoice、从不停语音的 source；播语音也从不停音效。
+// 只有暂停/结束/回菜单/静音才会停掉当前语音。
+var voiceBuffers={},voiceOffsets={},voicePreloadStarted=false,curVoiceSrc=null;
+function ensureAudio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
+var voiceBus=null,sfxBus=null;
+function ensureBuses(ac){if(!voiceBus){voiceBus=ac.createGain();voiceBus.gain.value=1;voiceBus.connect(ac.destination);}if(!sfxBus){sfxBus=ac.createGain();sfxBus.gain.value=1;sfxBus.connect(ac.destination);} }
+function sfxDest(){var ac=ensureAudio();ensureBuses(ac);return sfxBus;}
+function computeVoiceOffset(buf){try{var d=buf.getChannelData(0),sr=buf.sampleRate,win=220;for(var i=0;i+win<d.length;i+=win){var peak=0;for(var j=0;j<win;j++){var v=Math.abs(d[i+j]);if(v>peak)peak=v;}if(peak>0.02){return Math.max(0,i/sr-0.03);}} }catch(e){}return 0;}
+function preloadVoices(){if(voicePreloadStarted)return;voicePreloadStarted=true;var ac;try{ac=ensureAudio();ensureBuses(ac);}catch(e){return;}
+ Object.keys(VOICE_SRC).forEach(function(key){fetch(VOICE_SRC[key]).then(function(r){return r.arrayBuffer();}).then(function(ab){return ac.decodeAudioData(ab);}).then(function(buf){voiceBuffers[key]=buf;voiceOffsets[key]=computeVoiceOffset(buf);}).catch(function(){});});
+ // 同时预热 <audio> 兜底元素：把三段都加载一遍
+ Object.keys(VOICE_SRC).forEach(function(key){var a=new Audio();a.preload='auto';a.src=VOICE_SRC[key];try{a.load();}catch(e){}});
+}
+function stopVoiceSrc(){if(curVoiceSrc){try{curVoiceSrc.onended=null;curVoiceSrc.stop();}catch(e){}try{curVoiceSrc.disconnect();}catch(e){}curVoiceSrc=null;}}
+function playVoice(key){try{if(muted)return;var buf=voiceBuffers[key];
+ if(buf){var ac=ensureAudio();ensureBuses(ac);stopVoiceSrc();var src=ac.createBufferSource();src.buffer=buf;src.connect(voiceBus);curVoiceSrc=src;src.onended=function(){if(curVoiceSrc===src)curVoiceSrc=null;try{src.disconnect();}catch(e){}};src.start(0,voiceOffsets[key]||0);return;}
+ // 兜底：buffer 未就绪时用预热过的 <audio> 元素（仍是语音播道内部互断，不碰音效）
+ var file=VOICE_SRC[key];if(!file)return;voiceEl.pause();if(voiceEl.dataset.k!==key){voiceEl.src=file;voiceEl.dataset.k=key;}voiceEl.currentTime=0;voiceEl.volume=0.95;var p=voiceEl.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
+function stopVoice(){stopVoiceSrc();try{voiceEl.pause();voiceEl.currentTime=0;}catch(e){}}
+// HUD 元素引用与写入缓存：每帧只写真正变化的文本，避免逐帧 DOM 写入与字符串分配
+var elScore=document.getElementById('score'),elTime=document.getElementById('time'),elErrors=document.getElementById('errors'),elHearts=document.getElementById('hearts'),elCoins=document.getElementById('coins'),elBest=document.getElementById('best'),elShieldText=document.getElementById('shieldText'),elShieldStat=document.getElementById('shieldStat'),elSpeedLv=document.getElementById('speedLv'),elSpeedBar=document.getElementById('speedBar'),elFlashFill=document.getElementById('flashFill'),elFlashBar=document.getElementById('flashBar'),elHealFloat=document.getElementById('healFloat');
+var _healFloatTimer=0;
+function showHealFloat(){ // 爱心处绿色「+1」飘字：重启 CSS 动画（先摘类强制重排再挂回），1.15 秒后自动隐藏
+ if(!elHealFloat)return;
+ elHealFloat.textContent='+1';elHealFloat.classList.remove('show');void elHealFloat.offsetWidth;elHealFloat.classList.add('show');
+ if(_healFloatTimer)clearTimeout(_healFloatTimer);
+ _healFloatTimer=setTimeout(function(){if(elHealFloat){elHealFloat.classList.remove('show');elHealFloat.textContent='';}},1200);
+}
+function playHealSound(){ // 回血轻提示音：走音效通道（beep→sfxBus），不调用 stopVoice、不打断语音，语音也不受影响
+ beep(1046,0.10,'sine',0.06);setTimeout(function(){beep(1568,0.12,'sine',0.055);},75);
+}
+function tryCoinHeal(){ // 金币回血判定：在 coins 已自增后调用；仅在累计数恰为 20 的倍数节点判定一次
+ if(coins%COIN_HEAL_EVERY!==0)return false;
+ if(errors<=0)return false; // 满血溢出作废：不储存、不顺延，下个 20 倍数节点再判定
+ errors--;showHealFloat();playHealSound();return true;
+}
+var _hudCache={},_hudErr=-1,_heartsStr='';
+function hudSet(el,key,v){if(_hudCache[key]!==v){_hudCache[key]=v;el.textContent=v;}}
+function updateHUD(){
+ hudSet(elScore,'s',String(Math.floor(score)));
+ hudSet(elTime,'t',elapsed.toFixed(1)+'s');
+ hudSet(elErrors,'e',String(errors));
+ if(errors!==_hudErr){_hudErr=errors;_heartsStr='❤️'.repeat(Math.max(0,3-errors))+'🖤'.repeat(Math.min(3,errors));}
+ hudSet(elHearts,'h',_heartsStr);
+ hudSet(elCoins,'c',String(coins));
+ hudSet(elBest,'b',String(best));
+ hudSet(elShieldText,'sh',hasShield?'已装备 🛡️':'无');
+ if(_hudCache.shon!==hasShield){_hudCache.shon=hasShield;elShieldStat.classList.toggle('shield-on',hasShield);}
+ var lv=Math.min(10,1+Math.floor(9*Math.min(1,(speed-260)/(SPEED_MAX-260)))); // 速度等级按当前速度占上限的比例，封顶即 10 级恒定
+ hudSet(elSpeedLv,'lv',String(lv));
+ var w=(lv*10)+'%';if(_hudCache.w!==w){_hudCache.w=w;elSpeedBar.style.width=w;}
+ var bst=boosting(); // 闪身值金条：增益中满格 + CSS 闪烁，否则按累积值宽度
+ if(_hudCache.bst!==bst){_hudCache.bst=bst;elFlashBar.classList.toggle('boosting',bst);}
+ var fw=bst?100:flashMeter;if(_hudCache.fw!==fw){_hudCache.fw=fw;elFlashFill.style.width=fw+'%';}
+}
+function resetGame(){
+ redLane=0;blueLane=0;redX=laneXs[0];blueX=laneXs[2];
+ score=0;coins=0;errors=0;elapsed=0;speed=260;spawnT=0.5;shieldT=6;shake=0;flashRed=0;flashCyan=0;invUntil=0;lastBearVoiceMs=-1e9;
+ flashMeter=0;boostUntil=0;flashCount=0;coinsSpawned=0;noHurtBest=0;noHurtStart=0;segIdx=-1;segT=0;bearSegT=0;segBanner='';segBannerT=0;nailongFlashes=0;bearBank=0;btEnd=0;btReadyAt=0;swapReadyAt=0;gateT=25+Math.random()*15;swapFx.length=0;swapHintUntil=0;swapBannerUntil=0;swapEndAt=0;redHalf=0;blueHalf=1;
+ for(var ri=0;ri<objects.length;ri++)releaseObj(objects[ri]);objects.length=0;
+ clearPooled(ghosts,ghostPool);clearPooled(floats,floatPool);clearPooled(furs,furPool);clearPooled(pendingFlash,pfPool);
+ ball=null;ballT=5;kickT=0;
+ redStep=null;blueStep=null;redGhostMarks=[];blueGhostMarks=[];runPhase=0;
+ hasShield=teams[selectedChar].startShield;
+ updateHUD();
+}
+function startGame(){
+ document.body.classList.remove('start-open');
+ document.body.classList.add('playing'); // 游戏中隐藏顶部「开始」按钮，只在未开始/结束状态出现
+ sheetResume=false;document.getElementById('helpSheet').classList.add('hidden');document.getElementById('settingsSheet').classList.add('hidden');
+ preloadVoices(); // 开始前确保三句语音已预解码常驻（加载时已启动，这里兜底+恢复被浏览器挂起的 AudioContext）
+ resetGame();state='playing';stopVoice();
+ document.getElementById('startOverlay').classList.add('hidden');
+ document.getElementById('overOverlay').classList.add('hidden');
+ document.getElementById('pauseOverlay').classList.add('hidden');
+ beep(660,0.1,'sine',0.07);setTimeout(function(){beep(880,0.12,'sine',0.07)},110);
+}
+function gameOver(){
+ state='over';document.body.classList.remove('playing');stopVoice();
+ // 结算换算：1 金币 = 10 积分；最终积分 = 局内得分 + 金币换算 + 评级奖励（闪身次数×20 / 金币效率阶梯 / 最长无伤每 1000 分 +50、上限 300）。
+ // 最佳按最终积分比较与保存。局内 score 本身不改动——速度曲线仍只看局内得分，不受评级奖励影响。
+ var runScore=Math.floor(score),coinBonus=coins*10;
+ var flashBonus=flashCount*20;
+ var coinEff=coinsSpawned>0?coins/coinsSpawned:0;
+ var effBonus=coinEff>=0.8?150:(coinEff>=0.5?80:0);
+ var noHurtBonus=Math.min(300,Math.floor(noHurtBest/1000)*50);
+ var finalScore=runScore+coinBonus+flashBonus+effBonus+noHurtBonus;
+ best=Math.max(best,finalScore);updateHUD();
+ var rank=score>=800?'🏆 双人大师！两边都顾得过来':(score>=400?'🥈 很稳，差一点就上 800':(score>=150?'🥉 已经入门，再练练同时看两边':'🌱 第一局先熟悉左右分工'));
+ var ratingLines=''; // 评级奖励三小行：为 0 的行不显示
+ if(flashBonus>0)ratingLines+='<br>极限躲避奖励：极限躲避 '+flashCount+' 次 × 20 = <b style="color:#ffcc33">+'+flashBonus+'</b>';
+ if(effBonus>0)ratingLines+='<br>金币效率奖励：效率 '+Math.round(coinEff*100)+'% = <b style="color:#ffcc33">+'+effBonus+'</b>';
+ if(noHurtBonus>0)ratingLines+='<br>无伤奖励：最长无伤 '+Math.floor(noHurtBest)+' 分 = <b style="color:#ffcc33">+'+noHurtBonus+'</b>';
+ document.getElementById('overText').innerHTML='局内得分 <b>'+runScore+'</b><br>金币 '+coins+' × 10 = <b style="color:#ffcc33">+'+coinBonus+' 积分</b>'+ratingLines+'<br>最终积分 <b style="color:#ffcc33;font-size:26px">'+finalScore+'</b><br>坚持 '+elapsed.toFixed(1)+' 秒 · 错误 '+errors+'/3 次<br>本次最佳：<b>'+best+'</b><br><span style="color:#fff">'+rank+'</span>';
+ document.getElementById('overOverlay').classList.remove('hidden');
+ beep(160,0.35,'sawtooth',0.09);
+}
+function togglePause(){
+ if(state==='playing'){state='paused';stopVoice();document.getElementById('pauseOverlay').classList.remove('hidden');}
+ else if(state==='paused'){state='playing';document.getElementById('pauseOverlay').classList.add('hidden');}
+}
+// ===== 闪身步统一判定（固定规则，可复现）=====
+// 路障、狗熊、足球一律同一标准：与要换道的火柴人同一侧、同一跑道，障碍物还在人物前方，
+// 纵向距离 dy = 人物高度Y - 障碍物Y 满足 0 ≤ dy ≤ FLASH_RANGE(200px) 时，此刻换道离开该跑道
+// 立即 100% 触发闪身步语音（同一障碍只触发一次，触发时同步弹「⚡ 闪身步！」提示）。
+// 距离 > 200px 的普通换道不触发。旧规则（路障 dy∈(30,300)、足球另一套 |dy|<110/|dx|<130、
+// 下限 30px 漏掉贴身闪避、300px 随速度折算时间忽长忽短）已全部移除。
+function ballLaneIdx(){ // 足球当前所在跑道（取最近的跑道中心）
+ var best=0,bd=1e9;for(var i=0;i<4;i++){var d=Math.abs(ball.x-laneXs[i]);if(d<bd){bd=d;best=i;}}return best;
+}
+var _flashList=[]; // 闪身判定复用同一临时数组，不在每次换道时新建
+function flashTargets(side,lane,carY){ // 换道前该跑道上、满足统一距离标准的障碍列表
+ var list=_flashList;list.length=0;
+ for(var i=0;i<objects.length;i++){var o=objects[i];
+   if((o.type==='barrier'||o.type==='bear')&&o.side===side&&o.lane===lane&&!o.hit&&!o.flashDone){
+     var dy=carY-o.y; if(dy>=0&&dy<=FLASH_RANGE)list.push(o);
+   }
+ }
+ if(ball&&!ball.flashDone&&ballLaneIdx()===side*2+lane){
+   var bdy=carY-ball.y; if(bdy>=0&&bdy<=FLASH_RANGE)list.push(ball);
+ }
+ return list;
+}
+function fireFlash(targets,x,carY){ // 触发闪身步：语音（快速「嗖」）+ 视觉提示同时出现，同一障碍不重复
+ targets.forEach(function(o){o.flashDone=true;});
+ flashCount++; // 隐藏评级：闪身次数（增益期间也照常计次）
+ if(!boosting()){ // 闪身值累积：每次 +100/6（6 格口径），连续 6 次满 100 立即触发 3 秒双控增益；增益期间不再累积
+   flashMeter+=FLASH_STEP;
+   if(flashMeter>=99.999){flashMeter=100;boostUntil=performance.now()+BOOST_MS;}
+ }
+ if(skinIdx===2&&bearBank<1){ // 奶龙独立记账：3 次闪身攒 1 次免撞额度（存满后不再计数，用掉后重新数）；攒满时头顶飘 0.8 秒小盾标记
+   nailongFlashes++;
+   if(nailongFlashes>=3){nailongFlashes=0;bearBank=1;addFloat(x,carY-118,'🛡️','#ffcc33',0.8);}
+ }
+ whoosh();playVoice('shan');
+ addFloat(x,carY-92,'⚡ 极限躲避！','#2ee6c8');
+}
+// ===== 子弹时间（本轮）：超极限闪避（换道那一刻同道障碍 ≤80px，闪身步 200px 内的子档）触发——
+// 世界速度 ×0.35 持续 0.3 秒（真实时间），随后 0.1 秒内平滑回速；世界推进（实体/足球/生成/主题段计时）走 wdt=dt×worldScale，
+// 玩家输入与换道动画（advanceStep）走真实 dt、不减速；冷却 1.5 秒内不重复触发；
+// 无敌增益 boostUntil 与无敌帧 invUntil 都是真实时间戳，子弹时间不打断也不延长它们。
+var BT_RANGE=80,BT_SCALE=0.35,BT_MS=300,BT_RECOVER_MS=100,BT_CD_MS=1500;
+var btEnd=0,btReadyAt=0;
+function worldScale(now){if(!btEnd)return 1;now=now||performance.now();if(now<btEnd)return BT_SCALE;if(now<btEnd+BT_RECOVER_MS)return BT_SCALE+(1-BT_SCALE)*((now-btEnd)/BT_RECOVER_MS);return 1;}
+function triggerBulletTime(){var now=performance.now();if(now<btReadyAt)return false;btEnd=now+BT_MS;btReadyAt=now+BT_CD_MS;return true;}
+// ===== 换位门（本轮）：紫色漩涡门，约每 25–40 秒生成一个；任一跑者碰到 → 两跑者瞬移互换半幅+子道（不走换道动画），
+// 不计错误、不掉护盾、不动闪身连续计数；换位后 1.5 秒内门不再触发（防两门来回弹）；无敌期间照常触发（非伤害类）。
+// 生成防封死（沿用既有口径）：同侧两条子道在顶部区域同时被路障/狗熊封住的那一侧不生成，门只落在未被封的子道上。
+var SWAP_CD_MS=1500;
+var gateT=30,swapReadyAt=0,swapFx=[]; // swapFx=换位落地漩涡残影 {x,t,rot}，0.15 秒
+var swapHintUntil=0,swapBannerUntil=0,swapEndAt=0; // 换位提示层（纯视觉，performance.now() 时间戳）：徽标持续期截止 / 大字强显截止 / 结束提示起始时刻（0=未挂起）；不参与任何判定
+function spawnGate(){
+ if(objects.length>=MAX_OBJECTS)return false;
+ var first=Math.random()<0.5?0:1;
+ for(var att=0;att<2;att++){
+   var side=att===0?first:1-first,blocked=[false,false];
+   for(var i=0;i<objects.length;i++){var o=objects[i];if(o.side===side&&(o.type==='barrier'||o.type==='bear')&&o.y<300)blocked[o.lane]=true;}
+   if(blocked[0]&&blocked[1])continue; // 该侧双道近顶封死，换另一侧；两侧都堵本轮不生成
+   var lane=blocked[0]?1:(blocked[1]?0:(Math.random()<0.5?0:1));
+   var g=acquireObj();g.side=side;g.lane=lane;g.y=SPAWN_Y;g.type='gate';setRanges(g);objects.push(g);return true;
+ }
+ return false;
+}
+function swapSound(){noiseSfx(0.20,'bandpass',480,2300,0.15,0);noiseSfx(0.18,'bandpass',2300,520,0.10,0.09);} // 换位音效：音效通道扫频，不打断语音
+function doSwapRunners(){
+ var now=performance.now();if(now<swapReadyAt)return; // 冷却内：门被穿过消耗但不触发换位
+ swapReadyAt=now+SWAP_CD_MS;
+ var tl=redLane;redLane=blueLane;blueLane=tl;
+ var th=redHalf;redHalf=blueHalf;blueHalf=th;
+ redX=laneXs[redHalf*2+redLane];blueX=laneXs[blueHalf*2+blueLane]; // 恰好落到对方原来的全局子道上
+ redStep=null;blueStep=null; // 瞬移不走换道动画
+ spawnGhost(redX,0);spawnGhost(blueX,1);
+ swapFx.push({x:redX,t:0.15,rot:0});swapFx.push({x:blueX,t:0.15,rot:0}); // 落地 0.15 秒漩涡残影
+ swapSound();
+ swapHintUntil=now+5000;swapBannerUntil=now+1000;swapEndAt=0; // 提示层点火：大字强显 1 秒 + 头顶 ⇄ 徽标持续 5 秒；持续期内再次触发则整段从新触发时刻重新计满，结束提示只在最终到点出一次
+}
+// ===== 狗熊抖毛掉金币（本轮）：挂在抖毛边沿触发点（与语音同一时机，但掉币跟动作走、不受语音去重约束）——
+// 每次抖毛抖落 5 枚，同一只熊最多掉 2 次；金币呈小弧线（0.45 秒）散到熊所在侧两条子道 + 相邻半幅靠中子道，
+// 落地后即普通金币：同一拾取/回血/结算/效率分母口径（生成时 coinsSpawned++），全程守 MAX_OBJECTS 上限。
+function coinX(o){var bx=laneXs[o.side*2+o.lane]+o.mx;if(o.dropT<1){var e=1-(1-o.dropT)*(1-o.dropT);return o.dropFromX+(bx-o.dropFromX)*e;}return bx;}
+function dropBearCoins(bear){
+ var bx=laneXs[bear.side*2+bear.lane];
+ var adjLane=bear.side===0?0:1; // 相邻位置 = 另一半幅靠中间的那条子道
+ var plan=[[bear.side,bear.lane],[bear.side,1-bear.lane],[bear.side,1-bear.lane],[bear.side,bear.lane],[1-bear.side,adjLane]];
+ for(var i=0;i<5;i++){
+   if(objects.length>=MAX_OBJECTS)break; // 实体帽：满了少掉，不突破对象池上限
+   var c=acquireObj();c.side=plan[i][0];c.lane=plan[i][1];c.y=bear.y+(i%3)*13-6;c.type='coin';setRanges(c);
+   c.dropT=0;c.dropFromX=bx;
+   objects.push(c);coinsSpawned++; // 效率分母同口径计入
+ }
+}
+// 换道：启动两段迈步动画（先迈脚、身体再跟过去），全程沿轨迹拖出残影。
+function doSwitch(side){
+ var lane=side===0?redLane:blueLane;
+ var cx=side===0?redX:blueX;
+ var half=side===0?redHalf:blueHalf; // 该跑者当前所在半幅（换位后随之对调）；闪身判定与目标道 X 都按 half 取
+ var carY=H-CAR_OFF;
+ var targets=flashTargets(half,lane,carY); // 必须在改道之前按原跑道判定
+ var newLane=1-lane;
+ var st={fromX:cx,toX:laneXs[half*2+newLane],t:0,dur:skinIdx===0?0.09:0.12}; // 换道总时长：火柴人约 0.09s（最跟手）、豆包/奶龙约 0.12s；pointerdown 当帧即建动画对象启动，不等下一帧。两段迈步按 t 的比例切分（0.45），腿部位形变与时长自动同比缩放、不脱节
+ if(side===0){redLane=newLane;redStep=st;refillMarks(redGhostMarks);}
+ else{blueLane=newLane;blueStep=st;refillMarks(blueGhostMarks);}
+ if(targets.length){
+   var md=1e9;for(var ti=0;ti<targets.length;ti++){var tdy=carY-targets[ti].y;if(tdy<md)md=tdy;} // 最近障碍距离（targets 已保证同道同侧、0≤dy≤200）
+   if(md<=BT_RANGE)triggerBulletTime(); // ≤80px 超极限档 → 子弹时间（冷却内自动不触发）；这次闪避随后照常走 fireFlash 计闪身值/奶龙计数
+   fireFlash(targets,st.toX,carY);
+ }
+ else{
+   stepSound();
+   // 保险快照：换道前纵向距离曾 ≤FLASH_RANGE 的同道障碍先记下来。路障/狗熊按原跑道记；
+   // 足球斜着滚来时可能正处在两道之间（最近跑道判定会漏掉），故足球快照放宽横向到 110px。
+   // 若即时判定漏掉，它在换道后 0.3 秒内经过人物高度（擦身而过）时补触发一次（flashDone 保证不重复）。
+   var snap=flashTargets(half,lane,carY);
+   if(ball&&!ball.flashDone&&Math.abs(ball.x-laneXs[half*2+lane])<=110){
+     var bdy2=carY-ball.y; if(bdy2>=0&&bdy2<=FLASH_RANGE&&snap.indexOf(ball)<0)snap.push(ball);
+   }
+   snap.forEach(function(o){pushPending(o,o===ball,st.toX,performance.now()+300);});
+ }
+}
+function switchRed(){ if(state!=='playing')return; doSwitch(0); }
+function switchBlue(){ if(state!=='playing')return; doSwitch(1); }
+// 推进一段换道动画：t<0.45 时身体留在原道（迈脚段），之后身体平滑跟过去；
+// 过程中按进度点在当前位置留下残影快照，残影随后自行淡出。
+function advanceStep(st,side,dt){
+ if(!st)return null;
+ st.t+=dt/st.dur;
+ var marks=side===0?redGhostMarks:blueGhostMarks;
+ var cx=side===0?redX:blueX;
+ while(marks.length&&st.t>=marks[0]){marks.shift();spawnGhost(cx,side);}
+ if(st.t>=1){if(side===0)redX=st.toX;else blueX=st.toX;return null;}
+ if(st.t>=0.45){
+   var q=(st.t-0.45)/0.55,qe=1-Math.pow(1-q,3); // easeOut 三次方：起步即峰值速度、末尾收住，跟手不拖尾
+   if(side===0)redX=st.fromX+(st.toX-st.fromX)*qe;else blueX=st.fromX+(st.toX-st.fromX)*qe;
+ }
+ return st;
+}
+// 一次碰撞的统一处理：无敌帧内忽略；有护盾先耗护盾；否则记 1 次错误
+function carHit(){
+ if(Date.now()<invUntil)return;
+ flashMeter=0;noHurtStart=score; // 受到一次伤害（护盾挡下也走这里）：闪身值清零、无伤距离从当前分重新计（最长纪录已在主循环逐帧刷新）
+ if(hasShield){hasShield=false;invUntil=Date.now()+1100;flashCyan=1;shake=7;beep(320,0.18,'square',0.08);addFloat(360,H-CAR_OFF-96,'🛡️ 护盾挡下！','#2ee6c8');updateHUD();return;}
+ errors++;flashRed=1;shake=9;invUntil=Date.now()+1100;beep(150,0.25,'sawtooth',0.09);updateHUD();
+ if(errors>=3){gameOver();}
+}
+// 刷新规则（固定）：一切实体（路障/金币/狗熊/护盾）一律从赛道最远端生成——y=SPAWN_Y 在画布顶边之外，
+// 再随速度向玩家滑下来；禁止在赛道中段凭空出现。进入可见区时在 draw() 里按距顶距离淡入。
+var SPAWN_Y=-80;
+var ENTRY_Y=6; // 实体可见入口线：贴画布最顶边——实体从屏幕最上方滑入（DOM 的两角积分文字浮在画布之上，不受影响）
+function spawn(){
+ if(objects.length>=MAX_OBJECTS)return; // 生成节流：场上实体封顶，满了这轮不刷，避免高速时密度暴增
+ var side=Math.random()<0.5?0:1;
+ var lane=Math.random()<0.5?0:1;
+ var r=Math.random();
+ var type=r<0.50?'barrier':(r<0.62?'bear':'coin');
+ var o=acquireObj();o.side=side;o.lane=lane;o.y=SPAWN_Y;o.type=type;setRanges(o);objects.push(o);
+ if(type==='coin')coinsSpawned++; // 隐藏评级：金币效率分母（实际出现的金币数）
+ // sometimes both sides at once (the dual-car challenge)——同样从最远端生成，只是再往远处错开一点
+ if(Math.random()<0.30&&objects.length<MAX_OBJECTS){
+   var o2=acquireObj();o2.side=1-side;o2.lane=Math.random()<0.5?0:1;o2.y=SPAWN_Y-Math.random()*50;o2.type=Math.random()<0.7?'barrier':'coin';setRanges(o2);objects.push(o2);
+   if(o2.type==='coin')coinsSpawned++;
+ }
+}
+function spawnSegBear(){ // 狗熊段专属补刷：与常规生成的狗熊叠加后出场间隔约减半；守住实体上限与可躲避性
+ if(objects.length>=MAX_OBJECTS)return;
+ var first=Math.random()<0.5?0:1;
+ for(var att=0;att<2;att++){
+   var side=att===0?first:1-first,laneBlocked=[false,false];
+   for(var i=0;i<objects.length;i++){var o=objects[i];if(o.side===side&&(o.type==='barrier'||o.type==='bear')&&o.y<300)laneBlocked[o.lane]=true;}
+   if(laneBlocked[0]&&laneBlocked[1])continue; // 同侧双道在顶部区域同时被封死则换另一侧，两侧都堵本轮不刷
+   var b=acquireObj();b.side=side;b.lane=Math.random()<0.5?0:1;b.y=SPAWN_Y;b.type='bear';setRanges(b);objects.push(b);return;
+ }
+}
+function drawRunner(x,y,color,dark,label,step,face){
+ // 火柴人建模（正面向前奔跑）：比例协调的矢量小人——圆头戴墨镜、填充梯形躯干、
+ // 四肢两段式带关节（上臂/前臂、大腿/小腿）圆头端点、躯干最粗四肢渐细、脚下鞋形落点。
+ // 全身（头/躯干/四肢/鞋）统一队色，只用线宽区分段落层次，绝不深浅分色（墨镜/发梢是配饰黑，不参与身体着色）。
+ // 跑动循环：双腿交替抬落带屈膝、双臂与对侧腿反相摆动、身体随步频起伏；步频 runPhase 已在主循环按速度推进（越快摆得越快）。
+ // 换道迈步沿用同一套脚位（t<0.45 先迈脚、之后身体跟过去），膝/肘由脚位几何推出，衔接不跳帧；残影走同一函数、即本体轮廓半透明版。
+ ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.ellipse(x,y+48,30,8,0,0,Math.PI*2);ctx.fill();
+ var ground=y+44;
+ var s=Math.sin(runPhase);
+ var liftL=Math.max(0,s),liftR=Math.max(0,-s);
+ var fLx,fLy,fRx,fRy,armAmp=1;
+ if(step&&step.t<0.45){
+   // 第一段：身体朝前留在原道，靠目标道一侧的那只脚先横向伸出去、迈到邻道上
+   var p=step.t/0.45,dir=step.toX>=step.fromX?1:-1,reach=Math.abs(step.toX-step.fromX);
+   var stepX=x+dir*reach*(0.3+0.7*p),stayX=x-dir*11;
+   if(dir>0){fRx=stepX;fRy=ground;fLx=stayX;fLy=ground;}
+   else{fLx=stepX;fLy=ground;fRx=stayX;fRy=ground;}
+   armAmp=0.25;
+ }else if(step){
+   // 第二段：身体朝前跟过去——先迈的脚已落在新道上不动，后脚离地跟上
+   var q=(step.t-0.45)/0.55,dir2=step.toX>=step.fromX?1:-1;
+   var leadX=step.toX+dir2*3,trailX=x-dir2*13,trailY=ground-13*Math.sin(q*Math.PI);
+   if(dir2>0){fRx=leadX;fRy=ground;fLx=trailX;fLy=trailY;}
+   else{fLx=leadX;fLy=ground;fRx=trailX;fRy=trailY;}
+   armAmp=0.25;
+ }else{
+   // 正面奔跑：双腿交替向前迈——迈步的脚抬起来（落点变高、略向中间收），另一脚蹬在地上
+   fLx=x-11+liftL*3;fLy=ground-liftL*17;
+   fRx=x+11-liftR*3;fRy=ground-liftR*17;
+ }
+ // 每只脚的离地程度（0=踩实 1=抬到最高）：跑动取摆腿相位，换道由脚位高度反推，膝盖屈曲量统一由它驱动
+ var lfL=step?Math.min(1,Math.max(0,(ground-fLy)/17)):liftL;
+ var lfR=step?Math.min(1,Math.max(0,(ground-fRy)/17)):liftR;
+ // 身体起伏与步频同相：腾空时抬、落步时沉；换道贴地迈步不起伏（+2 与原换道髋高一致）
+ var bounce=step?0:Math.abs(Math.sin(runPhase));
+ var bobY=-bounce*2.2+(step?2:0);
+ var hipY=y+10+bobY,shY=y-28+bobY;
+ var sway=step?0:Math.sin(runPhase)*1.2; // 肩线随步伐轻微横摆
+ // 轻微前倾（正面像的表达）：头与肩整体朝镜头前压——头心更贴近肩线、肩点略沉、肩幅略张，
+ // 倾量随腾空相位轻微增减，换道贴地时收掉；只动上半身锚点，脚位与髋位不变，不影响碰撞与换道几何
+ var lean=step?0:1.6+bounce*1.3;
+ var shYa=shY+lean*0.45;
+ var hipLx=x-5,hipRx=x+5,shLx=x-8-lean*0.5+sway,shRx=x+8+lean*0.5+sway,shCx=x+sway;
+ ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.strokeStyle=color;
+ // ===== 腿：大腿（粗）→ 膝 → 小腿（细）→ 鞋；膝朝外前凸，抬腿越高屈膝越深 =====
+ var kLx=(hipLx+fLx)/2-3-lfL*6,kLy=(hipY+fLy)/2-1-lfL*5;
+ var kRx=(hipRx+fRx)/2+3+lfR*6,kRy=(hipY+fRy)/2-1-lfR*5;
+ ctx.lineWidth=7.5;ctx.beginPath();ctx.moveTo(hipLx,hipY);ctx.lineTo(kLx,kLy);ctx.stroke();
+ ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(kLx,kLy);ctx.lineTo(fLx,fLy);ctx.stroke();
+ ctx.lineWidth=7.5;ctx.beginPath();ctx.moveTo(hipRx,hipY);ctx.lineTo(kRx,kRy);ctx.stroke();
+ ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(kRx,kRy);ctx.lineTo(fRx,fRy);ctx.stroke();
+ // 鞋：踩地时是横向鞋底（落地形态明确），离地时脚尖下点、鞋形随离地量倾斜
+ ctx.lineWidth=5;
+ ctx.beginPath();ctx.moveTo(fLx-6.5+lfL*2,fLy+2-lfL*3);ctx.lineTo(fLx+6.5-lfL*1.5,fLy+2+lfL*2.5);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(fRx-6.5+lfR*1.5,fRy+2+lfR*2.5);ctx.lineTo(fRx+6.5-lfR*2,fRy+2-lfR*3);ctx.stroke();
+ // ===== 躯干：肩宽髋窄的填充梯形（全队色），带肩线与髋线，不是单根线 =====
+ ctx.fillStyle=color;
+ ctx.beginPath();ctx.moveTo(shLx,shYa);ctx.lineTo(shRx,shYa);ctx.lineTo(hipRx,hipY);ctx.lineTo(hipLx,hipY);ctx.closePath();ctx.fill();
+ // ===== 手臂：上臂（粗）→ 肘 → 前臂（细），与对侧腿反相摆动——摆到身前时屈肘抬手到胸前，摆回时手放下 =====
+ var asL=-s*armAmp,asR=s*armAmp; // 左臂与左腿反相、右臂与右腿反相
+ var eLx=shLx-10,eLy=shYa+14-asL*3,hLx=eLx+2,hLy=eLy+6-asL*9;
+ var eRx=shRx+10,eRy=shYa+14-asR*3,hRx=eRx-2,hRy=eRy+6-asR*9;
+ ctx.strokeStyle=color;
+ ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(shLx,shYa+2);ctx.lineTo(eLx,eLy);ctx.stroke();
+ ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(eLx,eLy);ctx.lineTo(hLx,hLy);ctx.stroke();
+ ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(shRx,shYa+2);ctx.lineTo(eRx,eRy);ctx.stroke();
+ ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(eRx,eRy);ctx.lineTo(hRx,hRy);ctx.stroke();
+ // ===== 头：干净完整的圆头（队色填充）+ 墨镜；细微区分——红方白色头带、蓝方黑色发梢，都只占头顶一小块 =====
+ var headCY=shY-15+lean,headR=12.5; // 头随前倾前压、更贴肩线
+ ctx.fillStyle=color;ctx.beginPath();ctx.arc(shCx,headCY,headR,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#15151d';ctx.beginPath();ctx.roundRect(shCx-10.5,headCY-2.5,21,7,3.5);ctx.fill(); // 墨镜镜片带
+ ctx.strokeStyle='#15151d';ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.moveTo(shCx-10.5,headCY+0.5);ctx.lineTo(shCx-12.5,headCY-0.5);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(shCx+10.5,headCY+0.5);ctx.lineTo(shCx+12.5,headCY-0.5);ctx.stroke(); // 墨镜腿到头侧
+ if(face>0){ // 红方：白色头带 + 侧边一根飘带
+   ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(shCx-11.5,headCY-10.5,23,4.6,2.3);ctx.fill();
+   ctx.strokeStyle='#ffffff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(shCx+11,headCY-8);ctx.lineTo(shCx+14.5,headCY-2.5);ctx.stroke();
+ }else{ // 蓝方：头顶三根发梢
+   ctx.strokeStyle='#15151d';ctx.lineWidth=2.6;
+   ctx.beginPath();ctx.moveTo(shCx-5,headCY-11);ctx.lineTo(shCx-7,headCY-16);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(shCx,headCY-12.3);ctx.lineTo(shCx,headCY-17.5);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(shCx+5,headCY-11);ctx.lineTo(shCx+7,headCY-16);ctx.stroke();
+ }
+}
+// 皮肤精灵绘制：整图精灵贴图，跟随跑动节奏上下起伏 + 轻微倾摆；换道时精灵先朝目标道探出（lead 前探峰值在迈步段末）
+// 再随身体位移跟过去、倾斜回正，保留「先迈步后跟身」的时序感；蓝方镜像翻转与红方区分（不改精灵主体颜色）。
+// 脚下不加任何标记（无文字徽标、无队色圆点），左右区分靠赛道红/蓝半幅着色本身。残影调用同一函数（外层设 globalAlpha），即同精灵半透明版。
+function drawSkinRunner(x,y,side,step){
+ var im=skinImgs[skinIdx];if(!im||!im.naturalWidth)return;
+ var HGT=118,WID=HGT*im.naturalWidth/im.naturalHeight;
+ var bounce=Math.abs(Math.sin(runPhase));
+ var dy=-bounce*2.4,tilt=Math.sin(runPhase)*0.035,lead=0;
+ if(step){var dir=step.toX>=step.fromX?1:-1,reach=Math.abs(step.toX-step.fromX);
+   var pk=step.t<0.45?step.t/0.45:1-(step.t-0.45)/0.55;
+   lead=dir*reach*0.22*pk;tilt=dir*0.13*pk;dy=0;}
+ ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.ellipse(x,y+48,30,8,0,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.translate(x+lead,y+dy);ctx.rotate(tilt);
+ if(side===1)ctx.scale(-1,1);
+ ctx.drawImage(im,-WID/2,-64,WID,HGT);
+ ctx.restore();
+}
+// 单条腿图层：以髋部支点 (px,py)（精灵坐标）为原点做旋转+纵向伸缩后贴图；
+// rot=0、sy=1 时与身体层按原精灵坐标严丝合缝叠放（图层与原精灵同尺寸、偏移 0）。
+function drawLegLayer(img,px,py,k,WID,HGT,rot,sy){
+ ctx.save();
+ ctx.translate(-WID/2+px*k,-64+py*k);
+ ctx.rotate(rot);ctx.scale(1,sy);
+ ctx.drawImage(img,-px*k,-py*k,WID,HGT);
+ ctx.restore();
+}
+// 分层跑者：根节点变换（浮动/倾斜/换道前探/蓝方镜像）与整图版完全一致，作用在整个分层组合上；
+// 内层先画两条腿、再画身体盖住腿根。腿部动画与整图浮动同源——同一 runPhase 相位、同一 speed 决定幅度：
+// 左右腿相位相反，抬起的腿纵向缩短（脚离地）并向内摆、支撑腿略伸长，速度越快幅度越大；
+// 未开始/结束（非 playing/paused）时幅度归零、双腿回到自然下垂位。
+// 换道时（step 存在）：朝目标道一侧的腿在迈步段先加大前摆与伸展（先迈脚），身体跟随段另一条腿离地跟上。
+function drawLayeredRunner(x,y,side,step){
+ var L=SKIN_LAYERS[skinIdx],imgs=skinLayerImgs[skinIdx];
+ var HGT=118,WID=HGT*L.w/L.h,k=HGT/L.h;
+ var bounce=Math.abs(Math.sin(runPhase));
+ var dy=-bounce*2.4,tilt=Math.sin(runPhase)*0.035,lead=0;
+ if(step){var dir0=step.toX>=step.fromX?1:-1;
+   var pk=step.t<0.45?step.t/0.45:1-(step.t-0.45)/0.55;
+   lead=dir0*Math.abs(step.toX-step.fromX)*0.22*pk;tilt=dir0*0.13*pk;dy=0;}
+ ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.ellipse(x,y+48,30,8,0,0,Math.PI*2);ctx.fill();
+ var running=(state==='playing'||state==='paused');
+ var spd01=Math.min(1,Math.max(0,(speed-260)/(SPEED_MAX-260)));
+ var amp=running?L.amp*(0.55+0.45*spd01):0;
+ var sL=Math.sin(runPhase),sR=-sL; // 右腿相位与左腿相反
+ var rotL=sL*0.15*amp,rotR=sR*0.15*amp;
+ var syL=1-0.15*Math.max(0,sL)*amp,syR=1-0.15*Math.max(0,sR)*amp;
+ if(step){
+   var ldir=(side===1?-dir0:dir0); // 镜像后的本地帧方向：蓝方根节点 scale(-1,1)，本地方向与世界方向相反
+   var boost=step.t<0.45?step.t/0.45:1-(step.t-0.45)/0.55; // 迈步段升满、跟随段渐收
+   if(ldir>0){rotR+=0.30*boost;syR+=0.06*boost;}else{rotL-=0.30*boost;syL+=0.06*boost;} // 目标侧腿先伸出
+   if(step.t>=0.45){var q=(step.t-0.45)/0.55,sw=Math.sin(q*Math.PI);
+     if(ldir>0){syL-=0.12*sw;rotL+=0.10*sw;}else{syR-=0.12*sw;rotR-=0.10*sw;}} // 拖后腿离地跟上
+ }
+ ctx.save();ctx.translate(x+lead,y+dy);ctx.rotate(tilt);
+ if(side===1)ctx.scale(-1,1);
+ drawLegLayer(imgs.legL,L.pivL[0],L.pivL[1],k,WID,HGT,rotL,syL);
+ drawLegLayer(imgs.legR,L.pivR[0],L.pivR[1],k,WID,HGT,rotR,syR);
+ ctx.drawImage(imgs.body,-WID/2,-64,WID,HGT);
+ ctx.restore();
+}
+// 跑者绘制分发：选了图片皮肤且精灵已加载走精灵，否则走默认火柴人矢量绘制（几何与碰撞完全不因皮肤改变）
+// 豆包/奶龙分层图就绪后走分层绘制（残影同样经此分发，即同分层画法+外层半透明）；未就绪时回退整图。
+function drawCar(x,y,side,step,label){
+ if(skinIdx>0&&SKIN_LAYERS[skinIdx]&&skinLayersReady()){drawLayeredRunner(x,y,side,step);return;}
+ if(skinReady()){drawSkinRunner(x,y,side,step);return;}
+ drawRunner(x,y,side===0?'#ff3b4e':'#2f7bff',side===0?'#8f1020':'#103a7a',label,step,side===0?1:-1);
+}
+function drawPent(cx,cy,r,rot){ctx.beginPath();for(var i=0;i<5;i++){var a=rot+i*Math.PI*2/5-Math.PI/2;var px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();ctx.fill();}
+function drawBall(x,y,r,rot){
+ // 完全不透明的实体足球：白色实心底 + 黑色五边形斑块 + 深色描边。
+ // 全程不设 globalAlpha、不用半透明填充（只有脚下阴影是地面阴影、不是球身），
+ // 球身后面的赛道/路障不会透出来。之前用 ⚽ emoji 字形绘制，字形自带透明区，看着像透明球，已弃用。
+ ctx.fillStyle='rgba(0,0,0,0.45)';ctx.beginPath();ctx.ellipse(x,y+r+3,r*0.95,r*0.32,0,0,Math.PI*2);ctx.fill(); // 实地阴影，衬托实体感
+ ctx.save();ctx.translate(x,y);
+ ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();
+ ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();
+ ctx.fillStyle='#14141c';
+ ctx.save();ctx.rotate(rot);drawPent(0,0,r*0.42,0);ctx.restore();
+ for(var k=0;k<5;k++){var a=rot+k*Math.PI*2/5-Math.PI/2;ctx.save();ctx.translate(Math.cos(a)*r*0.98,Math.sin(a)*r*0.98);ctx.rotate(a+Math.PI/2);drawPent(0,0,r*0.40,0);ctx.restore();}
+ ctx.strokeStyle='rgba(20,20,28,0.55)';ctx.lineWidth=1.2;
+ for(var s2=0;s2<5;s2++){var a2=rot+s2*Math.PI*2/5-Math.PI/2;ctx.beginPath();ctx.moveTo(Math.cos(a2)*r*0.40,Math.sin(a2)*r*0.40);ctx.lineTo(Math.cos(a2)*r*0.72,Math.sin(a2)*r*0.72);ctx.stroke();}
+ ctx.restore();
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle='#14141c';ctx.lineWidth=2.5;ctx.stroke();
+}
+function drawWanderer(){
+ // 浪子：站在画面绝对顶部中央（wandererY=68，头顶贴顶边、脚/草台在顶部约 100 逻辑px 内），
+ // 在所有实体之后绘制、位于最上层；两角积分文字在左右上角，中央顶部不被任何 UI 挤占。
+ // 周期性朝随机一侧起脚，把足球从脚下（赛道最远端）踢进赛道。
+ var wx=360,wy=wandererY,kicking=kickT>0;
+ ctx.fillStyle='#1e4529';ctx.beginPath();ctx.ellipse(wx,wy+36,62,13,0,0,Math.PI*2);ctx.fill(); // 脚下小草台
+ ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.ellipse(wx,wy+34,20,6,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#20222e';ctx.lineWidth=6;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(wx,wy+8);ctx.lineTo(wx-kickDir*9,wy+32);ctx.stroke(); // 站立腿
+ ctx.beginPath();ctx.moveTo(wx,wy+8);
+ if(kicking){ctx.lineTo(wx+kickDir*24,wy-2);}else{ctx.lineTo(wx+kickDir*10,wy+32);} // 踢球腿（朝起脚方向）
+ ctx.stroke();
+ ctx.fillStyle='#7a4fd0';ctx.beginPath();ctx.roundRect(wx-11,wy-22,22,32,8);ctx.fill(); // 上衣
+ ctx.drawImage(faceSprite,wx-18,wy-50);
+ if(!ball){drawBall(wx+kickDir*18,wy+28,10,0.6);} // 脚边待踢的球：与出球位置一致（360±18, 102），同样画成不透明实体球
+ ctx.fillStyle='rgba(255,255,255,0.85)';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('浪子',wx,wy+52);
+}
+function drawBear(x,y){
+ // 狗熊占道：周期性哆嗦抖毛（按位置相位），哆嗦时甩出毛发粒子，头部保持稳定不摇晃。
+ // 熊身整只预渲染成精灵逐帧贴图（不再逐帧画 4 个椭圆 + 42px emoji）；毛发概率随 fxLevel 降级
+ var phase=Math.sin(y/55);
+ var shivering=phase>0.55;
+ var jx=shivering?(Math.random()-0.5)*8:Math.sin(y/55)*1.5;
+ if(shivering&&state==='playing'&&Math.random()<(fxLevel===2?0.55:(fxLevel===1?0.2:0.07))){
+   spawnFur(x,y);
+ }
+ var bx=x+jx;
+ ctx.fillStyle='rgba(0,0,0,0.4)';ctx.beginPath();ctx.ellipse(x,y+46,46,10,0,0,Math.PI*2);ctx.fill();
+ ctx.drawImage(bearSprite,bx-60,y-47);
+ if(shivering){ctx.drawImage(waveSprite,bx+16,y-55);}
+}
+function draw(){
+ // 静态层：路面/分区色/边线/顶部标签已预渲染到离屏 canvas，这里只 blit 一次
+ if(staticCanvas)ctx.drawImage(staticCanvas,0,0);
+ else{ctx.fillStyle='#17351f';ctx.fillRect(0,0,W,H);}
+ // 草肩斑块：慢速滚动，只画在左右路肩区域（与原先被路面盖住的效果一致）；最低画质档跳过这层装饰
+ if(fxLevel>0){
+ ctx.save();ctx.beginPath();ctx.rect(0,0,70,H);ctx.rect(650,0,W-650,H);ctx.clip();
+ ctx.fillStyle='#1e4529';for(var i=0;i<12;i++){ctx.fillRect((i*173)%W,(i*211+roadOff*0.4)%H,26,10);}
+ ctx.restore();
+ }
+ // center divider (between the two halves)
+ ctx.fillStyle='#f5f5f5';for(var y=-40+ (roadOff%56);y<H;y+=56){ctx.fillRect(356,y,8,30);}
+ // lane dividers within each half
+ ctx.fillStyle='rgba(255,255,255,0.55)';
+ for(var li=0;li<2;li++){var lx=laneDivX[li];for(var y2=-40+(roadOff%56);y2<H;y2+=56){ctx.fillRect(lx,y2,5,30);}}
+ // 换道残影：只在换道过程中沿轨迹出现，半透明同色火柴人轮廓；画在障碍物下层，纯视觉、不参与碰撞
+ var carY0=H-CAR_OFF+Math.sin(bob)*2;
+ for(var gi2=0;gi2<ghosts.length;gi2++){var g=ghosts[gi2];
+   if(boosting()){ // 增益中残影放大（×1.15）加亮（alpha 系数 0.30→0.55）
+     ctx.globalAlpha=Math.min(1,g.t*0.55);ctx.save();ctx.translate(g.x,carY0);ctx.scale(1.15,1.15);drawCar(0,0,g.side,null,'');ctx.restore();
+   }else{
+     ctx.globalAlpha=g.t*0.30;
+     drawCar(g.x,carY0,g.side,null,'');
+   }
+   ctx.globalAlpha=1;
+ }
+ // 实体裁剪：入口线贴画布最顶边（ENTRY_Y）——路障/金币/狗熊/护盾/足球一律从屏幕最上方滑入，
+ // 不再在 HUD 下方十几 % 处凭空出现；两角积分是 DOM 文字、浮在画布之上，实体从其下方滑过不影响可读。
+ // 浪子在实体之后绘制（见 restore 之后），始终站在最上层、顶部中央。
+ ctx.save();ctx.beginPath();ctx.rect(0,ENTRY_Y,W,H-ENTRY_Y);ctx.clip();
+ // objects（视口外先剔除再绘制；路障/金币用预渲染精灵 blit，不再逐个 clip、描边、设字体）
+ for(var oi=0;oi<objects.length;oi++){
+   var o=objects[oi];
+   if(o.y<-140||o.y>H+90)continue;
+   var x=laneXs[o.side*2+o.lane];
+   // 顶部淡入：按实体下缘（lead）距入口线的距离渐显，下缘刚越过顶边时 alpha=0、滑入 70px 后全显，不凭空弹出
+   var fadeA=o.y+o.lead<ENTRY_Y+70?Math.max(0,Math.min(1,(o.y+o.lead-ENTRY_Y)/70)):1;
+   ctx.globalAlpha=fadeA;
+   if(o.type==='barrier'){
+     ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.ellipse(x,o.y+16,52,9,0,0,Math.PI*2);ctx.fill();
+     ctx.drawImage(barrierSprite,x-59,o.y-19);
+   }else if(o.type==='bear'){
+     drawBear(x,o.y);
+   }else if(o.type==='coin'){
+     var p=1+Math.sin(bob*2+o.y/40)*0.08;
+     var cxo=coinX(o),ayo=o.dropT<1?-Math.sin(o.dropT*Math.PI)*34:0; // 抖落金币：横向滑向目标道 + 抛物线小弧线（dropT<1 时），落地后与普通金币同画法
+     ctx.drawImage(coinSprite,cxo-22*p,o.y+ayo-22*p,44*p,44*p);
+   }else if(o.type==='gate'){
+     ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.ellipse(x,o.y+34,44,8,0,0,Math.PI*2);ctx.fill();
+     ctx.drawImage(gateSprite,x-48,o.y-55);
+     ctx.save();ctx.translate(x,o.y);ctx.rotate(performance.now()/280);ctx.strokeStyle='rgba(216,180,255,0.85)';ctx.lineWidth=3;
+     ctx.beginPath();ctx.arc(0,0,16,0.3,2.1);ctx.stroke();ctx.beginPath();ctx.arc(0,0,16,Math.PI+0.3,Math.PI+2.1);ctx.stroke();ctx.restore(); // 门心旋转弧光
+   }else if(o.type==='shield'){
+     ctx.drawImage(shieldSprite,x-26,o.y-26);
+   }
+   ctx.globalAlpha=1;
+ }
+ // 浪子踢出的足球：贴地滚动（逻辑位置沿平稳斜线，绘制只叠加 ≤2.5px 的落地微起伏），实体不透明
+ if(ball){
+   var hopY=Math.sin(ball.hop)*2.5;
+   drawBall(ball.x,ball.y+hopY,17,ball.rot);
+ }
+ // 狗熊甩出的毛发粒子
+ ctx.lineWidth=2;
+ for(var ui2=0;ui2<furs.length;ui2++){var f=furs[ui2];
+   ctx.strokeStyle=f.gold?('rgba(255,210,63,'+(Math.min(1,f.t*1.8)*0.95)+')'):('rgba(169,116,58,'+(f.t*0.9)+')');ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x+5,f.y+2);ctx.stroke(); // gold=增益穿透/免撞挡隔的金色火花，普通=狗熊毛发
+ }
+ ctx.restore(); // 实体裁剪结束
+ drawWanderer(); // 浪子画在实体之上：仍站顶部中央，实体从他身后滑过，不被路障/金币盖住
+ // shield aura
+ var carY=H-CAR_OFF+Math.sin(bob)*2;
+ if(hasShield){
+   ctx.strokeStyle='rgba(46,230,200,0.85)';ctx.lineWidth=3;ctx.setLineDash([9,6]);
+   ctx.beginPath();ctx.ellipse(redX,carY+2,46,64,0,0,Math.PI*2);ctx.stroke();
+   ctx.beginPath();ctx.ellipse(blueX,carY+2,46,64,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+ }
+ if(boosting()){ // 增益中：两跑者金色描边光效（呼吸脉动）
+   ctx.strokeStyle='rgba(255,204,51,'+(0.72+0.28*Math.sin(performance.now()/90)).toFixed(3)+')';ctx.lineWidth=3;
+   ctx.beginPath();ctx.ellipse(redX,carY+2,48,66,0,0,Math.PI*2);ctx.stroke();
+   ctx.beginPath();ctx.ellipse(blueX,carY+2,48,66,0,0,Math.PI*2);ctx.stroke();
+ }
+ var blink=Date.now()<invUntil && Math.floor(Date.now()/120)%2===0;
+ if(!blink){ drawCar(redX,carY,0,redStep,''); drawCar(blueX,carY,1,blueStep,''); }
+ else { ctx.globalAlpha=0.45; drawCar(redX,carY,0,redStep,''); drawCar(blueX,carY,1,blueStep,''); ctx.globalAlpha=1; }
+ if(flashRed>0){ctx.fillStyle='rgba(255,40,60,'+(flashRed*0.30)+')';ctx.fillRect(0,0,W,H);}
+ if(flashCyan>0){ctx.fillStyle='rgba(46,230,200,'+(flashCyan*0.25)+')';ctx.fillRect(0,0,W,H);}
+ // 子弹时间提示：淡蓝边缘光晕（径向渐变，中心透明、边缘泛蓝），强度随 worldScale 同步淡入淡出（回速段自然消退）
+ var btA=(1-worldScale(performance.now()))/(1-BT_SCALE);
+ if(btA>0.01){var btg=ctx.createRadialGradient(360,H/2,H*0.30,360,H/2,H*0.70);btg.addColorStop(0,'rgba(110,180,255,0)');btg.addColorStop(1,'rgba(110,180,255,'+(0.40*btA).toFixed(3)+')');ctx.fillStyle=btg;ctx.fillRect(0,0,W,H);}
+ // 换位落地漩涡残影：两名跑者脚下紫色双弧旋转，0.15 秒消退
+ for(var swi=0;swi<swapFx.length;swi++){var sf2=swapFx[swi];
+   ctx.save();ctx.globalAlpha=Math.max(0,sf2.t/0.15);ctx.translate(sf2.x,carY+6);ctx.rotate(sf2.rot);
+   ctx.strokeStyle='#c084fc';ctx.lineWidth=4;
+   ctx.beginPath();ctx.arc(0,0,34,0.2,2.3);ctx.stroke();ctx.beginPath();ctx.arc(0,0,34,Math.PI+0.2,Math.PI+2.3);ctx.stroke();
+   ctx.beginPath();ctx.arc(0,0,24,Math.PI*0.6,Math.PI*0.6+2.0);ctx.stroke();ctx.restore();
+ }
+ ctx.globalAlpha=1;
+ // tap zone hints while playing (faint, first seconds)
+ if(state==='playing'&&elapsed<4){
+   ctx.fillStyle='rgba(255,255,255,0.75)';ctx.font='bold 16px sans-serif';ctx.textAlign='center';
+   ctx.fillText('👆 点左半边 · 红方换道',215,H-CAR_OFF-118);
+   ctx.fillText('👆 点右半边 · 蓝方换道',505,H-CAR_OFF-118);
+ }
+ // 漂浮提示（闪身 +5 / 护盾挡下 等）：字体/对齐整批只设一次
+ if(floats.length){
+   ctx.font='bold 21px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+   for(var fi2=0;fi2<floats.length;fi2++){var f2=floats[fi2];
+     ctx.globalAlpha=Math.min(1,f2.t);ctx.fillStyle=f2.color;ctx.fillText(f2.text,f2.x,f2.y);
+   }
+   ctx.globalAlpha=1;
+ }
+ // 主题段切换提示：顶部中央小字（浪子在 y≈18–120，提示放在 y=152 不遮挡他），1.2 秒内淡出
+ if(segBannerT>0&&segBanner){
+   ctx.save();ctx.globalAlpha=Math.min(1,segBannerT/0.45);ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.shadowColor='rgba(0,0,0,0.85)';ctx.shadowBlur=4;ctx.fillStyle='#ffcc33';ctx.fillText(segBanner,360,152);ctx.restore();
+ }
+ // ===== 换位提示层（纯视觉，不参与任何判定）：触发大字 → 5 秒头顶徽标 → 到点「换位结束」淡出 =====
+ var shNow=performance.now();
+ if(swapHintUntil&&shNow>=swapHintUntil){swapEndAt=swapHintUntil;swapHintUntil=0;} // 持续期到点：徽标消失，结束提示从到点时刻起算 0.8 秒淡出
+ if(swapHintUntil){ // 持续期：两名跑者头顶各挂一个紫色 ⇄ 徽标，跟随跑者当前 X（含换道动画途中），换道不脱落
+   var bPulse=1+Math.sin(shNow/160)*0.05,bXs=[redX,blueX];
+   for(var bhi=0;bhi<2;bhi++){
+     ctx.save();ctx.translate(bXs[bhi],carY-116);ctx.scale(bPulse,bPulse);
+     ctx.beginPath();ctx.roundRect(-29,-17,58,34,17);
+     ctx.fillStyle='#7c3aed';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#e9d5ff';ctx.stroke();
+     ctx.fillStyle='#ffffff';ctx.font='bold 21px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('⇄',0,1);
+     ctx.restore();
+   }
+ }
+ if(shNow<swapBannerUntil){ // 触发大字：中央偏上 y=212——浪子占顶部中央 y≈18–126、HUD 在顶部两角，此处不遮挡两者；紫色描边大字强显约 1 秒（入场 0.12 秒小弹跳，末 0.25 秒淡出）
+   var bnA=shNow>swapBannerUntil-250?Math.max(0,(swapBannerUntil-shNow)/250):1;
+   var bnP=Math.min(1,Math.max(0,(shNow-(swapBannerUntil-1000))/120)),bnS=1.25-0.25*bnP;
+   ctx.save();ctx.globalAlpha=bnA;ctx.translate(360,212);ctx.scale(bnS,bnS);
+   ctx.font='bold 46px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+   ctx.lineWidth=9;ctx.strokeStyle='#6d28d9';ctx.strokeText('⇄ 位置互换！',0,0);
+   ctx.fillStyle='#f5f0ff';ctx.fillText('⇄ 位置互换！',0,0);
+   ctx.restore();
+ }
+ if(swapEndAt){ // 结束提示：0.8 秒淡出后清零
+   if(shNow<swapEndAt+800){
+     ctx.save();ctx.globalAlpha=Math.max(0,1-(shNow-swapEndAt)/800);
+     ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+     ctx.lineWidth=6;ctx.strokeStyle='#6d28d9';ctx.strokeText('换位结束',360,212);
+     ctx.fillStyle='#ede9fe';ctx.fillText('换位结束',360,212);
+     ctx.restore();
+   }else swapEndAt=0;
+ }
+}
+function loop(ts){
+ requestAnimationFrame(loop);
+ if(document.hidden){lastTime=ts;return;} // 页面不可见：不推进不绘制，时钟跟随当前帧，恢复时不补帧爆发
+ var _vv=window.visualViewport,_cw=Math.round(_vv?_vv.width:window.innerWidth),_ch=Math.round(_vv?_vv.height:window.innerHeight);
+ // 尺寸防抖：视口 1~2px 抖动（手机浏览器工具栏伸缩/取整误差）不再每帧重建画布与静态层——
+ // 那是加速/操作时帧耗时尖刺的一大来源；新尺寸稳定 2 帧或变化 ≥4px 才真正 resize
+ if(_cw&&(_cw!==lastCW||_ch!==lastCH)){
+   if(Math.abs(_cw-lastCW)>=4||Math.abs(_ch-lastCH)>=4){pendCW=0;pendCH=0;pendN=0;resizeGame();}
+   else if(_cw===pendCW&&_ch===pendCH){if(++pendN>=2){pendCW=0;pendCH=0;pendN=0;resizeGame();}}
+   else{pendCW=_cw;pendCH=_ch;pendN=1;}
+ }
+ var rawDt=(ts-lastTime)/1000;if(!(rawDt>0))rawDt=0.016;
+ // 自适应画质评估：帧耗时持续偏高就逐级降特效（毛发/草地斑块/残影），恢复流畅后逐级升回
+ fxEma=fxEma*0.95+Math.min(rawDt*1000,100)*0.05;
+ if(++fxCheckN>=90){fxCheckN=0;if(fxEma>19&&fxLevel>0)fxLevel--;else if(fxEma<14.5&&fxLevel<2)fxLevel++;}
+ var dt=Math.min(0.05,rawDt);lastTime=ts; // delta-time（秒）钳制上限 0.05s：所有实体按 速度×dt 移动，60/90/120Hz 速度一致
+ if(state==='playing'){
+   elapsed+=dt;bob+=dt*10;speed=260+SPEED_GAIN*Math.min(score,SPEED_CAP_SCORE);var wdt=dt*worldScale(performance.now());roadOff+=speed*wdt; // wdt=世界时钟：子弹时间期间 ×0.35、回速段平滑爬升；elapsed/得分/跑动相位/换道动画仍走真实 dt
+   score+=dt*32;
+   if(score-noHurtStart>noHurtBest)noHurtBest=score-noHurtStart; // 隐藏评级：最长连续无伤距离逐帧刷新（受伤害时 carHit 重置起点）
+   // ===== 主题段轮换：得分 ≥4500 后每 20 秒一段，障碍→足球→狗熊 顺序循环；4500 前完全不介入 =====
+   if(segBannerT>0)segBannerT-=wdt;
+   if(score>=SPEED_CAP_SCORE){
+     if(segIdx<0){segIdx=0;segT=20;segBanner=SEG_NAMES[0];segBannerT=1.2;}
+     else{segT-=wdt;if(segT<=0){segIdx=(segIdx+1)%3;segT=20;segBanner=SEG_NAMES[segIdx];segBannerT=1.2;if(segIdx===2)bearSegT=1.5;}}
+     if(segIdx===2){bearSegT-=wdt;if(bearSegT<=0){spawnSegBear();bearSegT=4.6+Math.random()*1.6;}} // 补刷间隔≈常规狗熊期望间隔，叠加后出场间隔约减半
+   }
+   if(boostUntil&&performance.now()>=boostUntil){boostUntil=0;flashMeter=0;} // 增益 3 秒结束：闪身值归零重新累积
+   runPhase+=dt*(9+speed/60); // 奔跑摆腿，跑得越快摆得越快
+   redStep=advanceStep(redStep,0,dt); // 换道两段动画：先迈脚、身体再跟过去，沿途留残影
+   blueStep=advanceStep(blueStep,1,dt);
+   spawnT-=wdt;shieldT-=wdt;gateT-=wdt;
+   if(gateT<=0){if(spawnGate())gateT=25+Math.random()*15;else gateT=4;} // 换位门：约每 25–40 秒一个；生成失败（实体满/防封死）4 秒后重试
+   var interval=Math.max(0.62,1.15-(speed-260)*0.009/7); // 生成间距由速度反推（与旧 elapsed 口径等效），封顶后恒定
+   if(segIdx===0)interval/=1.4; // 障碍段：生成间隔 ÷1.4 → 密度约 +40%（仍受 MAX_OBJECTS 上限与单侧单道/次的既有生成不变式约束）
+   if(spawnT<=0){spawn();spawnT=interval*(0.75+Math.random()*0.5);}
+   if(shieldT<=0){if(objects.length<MAX_OBJECTS){var so=acquireObj();so.side=Math.random()<0.5?0:1;so.lane=Math.random()<0.5?0:1;so.y=SPAWN_Y;so.type='shield';setRanges(so);objects.push(so);shieldT=10+Math.random()*7;}else shieldT=1.2;}
+   var carY=H-CAR_OFF;
+   // 豆包专属磁吸：金币进入磁吸半径（横向 <150 且正在接近跑者高度）后平滑靠拢——比例牵引 + 190px/s 限速，不猛拽、不跨道整列吸附
+   if(skinIdx===1){
+     for(var mgi=0;mgi<objects.length;mgi++){var mg=objects[mgi];if(mg.type!=='coin')continue;
+       if(mg.dropT<1)continue; // 抖落金币散落中不磁吸，落地后同普通金币
+       var mgCarX=(redHalf===mg.side)?redX:blueX,mgDx=mgCarX-(laneXs[mg.side*2+mg.lane]+mg.mx);
+       if(Math.abs(mgDx)<COIN_MAGNET_R&&mg.y<carY+40&&mg.y>carY-260){
+         var mgStep=mgDx*6*dt,mgMax=190*dt;
+         if(mgStep>mgMax)mgStep=mgMax;else if(mgStep<-mgMax)mgStep=-mgMax;
+         mg.mx+=mgStep;
+       }
+     }
+   }
+   for(var mi=0;mi<objects.length;mi++){var mo=objects[mi];mo.y+=speed*wdt;if(mo.dropT<1)mo.dropT=Math.min(1,mo.dropT+wdt/0.45); // 实体按世界时钟下落（子弹时间同步变慢）；抖落金币弧线进度同走世界时钟
+     // 狗熊进入哆嗦相位的那一刻同步播放沙沙声（音效通道，每次哆嗦都有）；
+     // 语音则去重：一只熊存活期只点火一次，且与上一句狗熊语音至少间隔 BEAR_VOICE_GAP，多熊同哆嗦只响一声
+     if(mo.type==='bear'){var sh=Math.sin(mo.y/55)>0.55;if(sh&&!mo.shOn){mo.shOn=true;rustle();if(mo.drops<2){mo.drops++;dropBearCoins(mo);}if(!mo.voiced){var nbMs=performance.now();if(nbMs-lastBearVoiceMs>=BEAR_VOICE_GAP){mo.voiced=true;lastBearVoiceMs=nbMs;playVoice('gouxiong');}}}if(!sh)mo.shOn=false;}
+   }
+   // 碰撞：先 broadphase（纵向粗距离窗口，hitbox 是对象上的纯数字字段 yRange）再同道 + 横向精确盒判定；
+   // 移除走原地 swap-remove 并把对象还回池中，整段不新建数组/对象
+   for(var ci=objects.length-1;ci>=0;ci--){
+     var o=objects[ci];
+     var rInHalf=redHalf===o.side; // 该半幅当前是哪名跑者（换位后对调）
+     var carLane=rInHalf?redLane:blueLane;
+     var carPosX=rInHalf?redX:blueX;
+     var isCoin=o.type==='coin';
+     var objX=isCoin?coinX(o):laneXs[o.side*2+o.lane]; // 金币横坐标含磁吸偏移与抖落弧线插值
+     // 豆包专属：金币判定半径 ×1.6（横 52→83.2、纵 58→92.8）；障碍物/狗熊/护盾判定一律原值，不放大
+     var xr=isCoin&&skinIdx===1?o.xRange*1.6:o.xRange;
+     var yr=isCoin&&skinIdx===1?o.yRange*1.6:o.yRange;
+     var remove=false;
+     if(!o.hit&&Math.abs(o.y-carY)<yr){
+       if((carLane===o.lane||(isCoin&&skinIdx===1))&&Math.abs(carPosX-objX)<xr){ // 豆包金币靠磁吸偏移 mx 判横向重合，不再要求同道
+         o.hit=true;
+         if(o.type==='coin'){coins++;score+=Math.round(20*teams[selectedChar].coinMul);beep(1250,0.08,'sine',0.07);tryCoinHeal();updateHUD();remove=true;} // 金币只有清脆铃音（音效通道），不触发任何人声；累计含豆包磁吸吃到的（同一拾取分支），每 20 枚节点判定回血，结算换算仍 coins×10 不变
+         else if(o.type==='shield'){hasShield=true;flashCyan=1;beep(980,0.14,'sine',0.08);updateHUD();remove=true;}
+         else if(o.type==='gate'){doSwapRunners();remove=true;} // 换位门：排在无敌分支之前——无敌期间照常换位；不计错误、不耗护盾、不耗免撞额度；冷却内 doSwapRunners 自行不触发，门照常消耗
+         else if(boosting()){spawnSparks(objX,o.y);remove=true;} // 增益无敌穿过障碍/狗熊：只给穿透火花，不计错误、不耗护盾、不耗奶龙免撞额度
+         else if(o.type==='bear'&&skinIdx===2&&bearBank>0){bearBank=0;flashCyan=1;shake=6;spawnSparks(objX,o.y);addFloat(carPosX,carY-96,'🛡️ 免撞挡下！','#ffcc33');beep(520,0.14,'square',0.07);remove=true;} // 奶龙免撞：只免狗熊对撞，金光挡隔+短震屏，不计错误、不掉护盾
+         else{carHit();remove=true;} // 路障 / 狗熊撞击
+       }
+     }
+     // 险过加分：路障/狗熊擦身而过、人已经不在它那条道上（闪身步语音已在换道那一刻按危险判定触发，这里不再重复响）
+     if(!remove&&!o.hit&&!o.passed&&(o.type==='barrier'||o.type==='bear')&&o.y>carY+o.yRange){
+       o.passed=true;
+       if(carLane!==o.lane&&Math.abs(carPosX-objX)<125){
+         score+=5;addFloat(carPosX,carY-92,'⚡ 极限躲避 +5','#2ee6c8');beep(1560,0.07,'sine',0.06);updateHUD();
+       }
+     }
+     if(!remove&&o.y>=H+70)remove=true; // 视口外剔除
+     if(remove){objects[ci]=objects[objects.length-1];objects.pop();releaseObj(o);}
+   }
+   // 残影 / 漂浮字 / 毛发粒子推进（原地 swap-remove 回收进池，不新建数组）
+   for(var gi=ghosts.length-1;gi>=0;gi--){var g=ghosts[gi];g.t-=dt*(skinIdx===0?5.0:3.6);if(g.t<=0){ghosts[gi]=ghosts[ghosts.length-1];ghosts.pop();ghostPool.push(g);}} // 残影衰减加快（原 2.4/秒）：豆包/奶龙 3.6/秒（寿命约 0.28s）、火柴人 5.0/秒（约 0.20s），紧贴轨迹不拖尾
+   for(var fi=floats.length-1;fi>=0;fi--){var f=floats[fi];f.y-=dt*42;f.t-=dt;if(f.t<=0){floats[fi]=floats[floats.length-1];floats.pop();floatPool.push(f);}}
+   for(var ui=furs.length-1;ui>=0;ui--){var u=furs[ui];u.x+=u.vx*wdt;u.y+=u.vy*wdt;u.vy+=70*wdt;u.t-=wdt*1.3;if(u.t<=0){furs[ui]=furs[furs.length-1];furs.pop();furPool.push(u);}}
+   for(var sfi=swapFx.length-1;sfi>=0;sfi--){var sfu=swapFx[sfi];sfu.t-=dt;sfu.rot+=dt*20;if(sfu.t<=0)swapFx.splice(sfi,1);} // 换位漩涡残影按真实时间 0.15 秒消退
+   if(kickT>0)kickT-=wdt;
+   // 闪身保险：换道后 0.3 秒内，快照里的障碍擦身而过（经过人物高度）时补触发一次
+   var nowMs=performance.now();
+   for(var pi=pendingFlash.length-1;pi>=0;pi--){
+     var p=pendingFlash[pi],keep=true;
+     if(p.o.flashDone||p.o.hit)keep=false;
+     else if(p.isBall&&ball!==p.o)keep=false;
+     else if(nowMs>p.deadline)keep=false;
+     else if(p.o.y>=carY){fireFlash([p.o],p.x,carY);keep=false;}
+     if(!keep){pendingFlash[pi]=pendingFlash[pendingFlash.length-1];pendingFlash.pop();pfPool.push(p);}
+   }
+   // 浪子踢球：浪子固定在屏幕中上方，每隔几秒起脚，足球从他脚下斜着滚进赛道、冲向火柴人，撞到按一次碰撞处理
+   ballT-=wdt;
+   if(ballT<=0&&!ball){kickDir=Math.random()<0.5?-1:1;ball=ballObj;ball.x=360+kickDir*18;ball.y=wandererY+28;ball.vx=kickDir*(95+Math.random()*55);ball.vy=300+Math.random()*70;ball.rot=0;ball.hop=0;ball.flashDone=false;kickT=0.45;ballT=segIdx===1?(3+Math.random()*2):(6+Math.random()*4);thump();whistleCheer();playVoice('langzi');} // 足球段：下次出球间隔减半（均值 8s→4s，频率 ×2）；起脚帧同一帧：砰/口哨在音效通道、语音在语音通道，同帧响、互不打断
+   if(ball){
+     // 贴地滚动：vx/vy 恒定、沿一条平稳斜线滚进赛道，不加速下落、不弹跳；
+     // rot 按滚动速度匀速转（保留旋转），hop 只驱动绘制层 ≤2.5px 的微起伏，不影响逻辑位置与碰撞
+     ball.x+=ball.vx*wdt;ball.y+=ball.vy*wdt;ball.rot+=wdt*5.5;ball.hop+=wdt*7;
+     var hitBall=false;
+     [redX,blueX].forEach(function(cx){if(Math.abs(ball.y-carY)<54&&Math.abs(ball.x-cx)<48)hitBall=true;});
+     if(hitBall){if(boosting()){spawnSparks(ball.x,ball.y);}else{addFloat(ball.x,ball.y-36,'⚽ 撞上足球！','#ff8a96');carHit();}ball=null;} // 增益中被球砸中：火花穿过、不计错误（奶龙免撞不免足球，仍走 carHit）
+     else if(ball.x>W+40||ball.x<-40||ball.y>H+40){ball=null;}
+   }
+   if(flashRed>0)flashRed-=dt*2.2;if(flashCyan>0)flashCyan-=dt*2.2;
+   updateHUD();
+ }
+ ctx.setTransform(viewDpr,0,0,viewDpr,0,0);
+ ctx.fillStyle='#17351f';ctx.fillRect(0,0,viewW,viewH); // 视口多余区域填草地色，画面居中不拉伸
+ ctx.save();ctx.translate(viewOffX,viewOffY);ctx.scale(viewScale,viewScale);
+ if(shake>0){ctx.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake);shake*=0.88;if(shake<0.3)shake=0;}
+ draw();ctx.restore();
+ ctx.setTransform(1,0,0,1,0,0);
+}
+requestAnimationFrame(loop);
+// controls
+// ---- 说明 / 设置弹层：游戏中打开自动暂停，关闭后自动继续 ----
+var sheetResume=false;
+function openSheet(id){if(state==='playing'){state='paused';sheetResume=true;stopVoice();}document.getElementById(id).classList.remove('hidden');}
+function closeSheets(){document.getElementById('helpSheet').classList.add('hidden');document.getElementById('settingsSheet').classList.add('hidden');if(sheetResume){sheetResume=false;if(state==='paused')state='playing';}}
+document.getElementById('mainStartBtn').onclick=startGame;
+// 设置/说明入口只保留在游戏内的暂停菜单里（开始页不再出现这两个按钮）
+document.getElementById('pauseHelpBtn').onclick=function(){openSheet('helpSheet');};
+document.getElementById('pauseSettingsBtn').onclick=function(){openSheet('settingsSheet');};
+document.getElementById('helpClose').onclick=closeSheets;
+document.getElementById('settingsClose').onclick=closeSheets;
+document.getElementById('helpSheet').addEventListener('click',function(e){if(e.target===this)closeSheets();});
+document.getElementById('settingsSheet').addEventListener('click',function(e){if(e.target===this)closeSheets();});
+document.getElementById('startBtn').onclick=startGame;
+document.getElementById('againBtn').onclick=startGame;
+document.getElementById('restartBtn').onclick=startGame;
+document.getElementById('resumeBtn').onclick=togglePause;
+document.getElementById('pauseBtn').onclick=togglePause;
+document.getElementById('pauseBtn').onclick=function(){var wasSheet=sheetResume;sheetResume=false;document.getElementById('settingsSheet').classList.add('hidden');if(wasSheet){document.getElementById('pauseOverlay').classList.remove('hidden');}else{togglePause();}}; // 设置里的暂停：若是因打开设置而自动暂停的，就停在暂停界面；否则正常切换暂停
+document.getElementById('backBtn').onclick=function(){stopVoice();document.body.classList.remove('playing');document.body.classList.add('start-open');document.getElementById('overOverlay').classList.add('hidden');document.getElementById('startOverlay').classList.remove('hidden');state='menu';};
+document.getElementById('soundBtn').onclick=function(){
+ muted=!muted;
+ this.textContent=muted?'🔇 已静音':'🔊 语音开';
+ if(muted){stopVoice();}
+};
+// 右上角小暂停钮：游戏中点开暂停菜单（菜单里收齐继续/重开/设置/说明/回开始页）
+document.getElementById('pauseFab').onclick=function(){togglePause();};
+document.getElementById('pauseRestartBtn').onclick=function(){startGame();};
+document.getElementById('pauseBackBtn').onclick=function(){stopVoice();document.body.classList.remove('playing');document.body.classList.add('start-open');document.getElementById('pauseOverlay').classList.add('hidden');document.getElementById('overOverlay').classList.add('hidden');document.getElementById('startOverlay').classList.remove('hidden');state='menu';};
+document.querySelectorAll('.char').forEach(function(btn){
+ btn.addEventListener('click',function(){
+   document.querySelectorAll('.char').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');
+   selectedChar=parseInt(btn.dataset.char,10);
+   document.getElementById('charDesc').innerHTML='当前：<b>'+teams[selectedChar].name+'</b> — '+teams[selectedChar].desc;
+   if(state==='menu')resetGame();
+ });
+});
+// 皮肤选择：只换外观（左右两名跑者同时换装），选择存 localStorage 记住，下次打开仍是这款
+function refreshSkinUI(){
+ document.querySelectorAll('.skin').forEach(function(b){b.classList.toggle('active',parseInt(b.dataset.skin,10)===skinIdx);});
+}
+document.querySelectorAll('.skin').forEach(function(btn){
+ btn.addEventListener('click',function(){
+   skinIdx=parseInt(btn.dataset.skin,10);
+   try{localStorage.setItem('ssb-skin',String(skinIdx));localStorage.setItem('ssb-skin-v','2');}catch(e){}
+   refreshSkinUI();
+ });
+});
+refreshSkinUI();
+window.addEventListener('keydown',function(e){
+ if(e.repeat)return; // 按住不放时的自动重复不算新指令，避免连切两下又弹回去
+ if(e.key==='a'||e.key==='A'||e.key==='ArrowLeft'){switchRed();e.preventDefault();}
+ else if(e.key==='d'||e.key==='D'||e.key==='ArrowRight'){switchBlue();e.preventDefault();}
+ else if(e.key===' '){if(state==='menu'||state==='over')startGame();else togglePause();e.preventDefault();}
+ else if(e.key==='Enter'){if(state!=='playing')startGame();}
+});
+function handleTap(clientX){
+ if(state!=='playing')return;
+ var rect=canvas.getBoundingClientRect();
+ var lx=(clientX-rect.left-viewOffX)/viewScale; // 屏幕坐标 → 逻辑坐标（扣除居中偏移与缩放）
+ if(lx<W/2)switchRed();else switchBlue();
+}
+// 只用 pointerdown：一次点/触只触发一次换道。
+// 之前同时监听 touchstart + mousedown，手机上一次点按会先后触发两个事件，
+// 车切过去又立刻被切回来，看起来像“点一下又快速弹回原道”。
+canvas.addEventListener('pointerdown',function(e){handleTap(e.clientX);});
+window.addEventListener('resize',resizeGame);
+window.addEventListener('orientationchange',function(){setTimeout(resizeGame,60);});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',resizeGame);
+window.addEventListener('load',resizeGame);
+// 页面切后台：游戏中立即暂停（停语音、弹暂停层）；回前台只重置时钟，下一帧从零 delta 开始，不补帧
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){if(state==='playing')togglePause();}
+ else{lastTime=performance.now();}
+});
+buildSprites();
+resizeGame();
+setTimeout(resizeGame,80);setTimeout(resizeGame,300);
+preloadVoices(); // 页面一加载就预解码三句语音，不等第一次触发才加载
+resetGame();
+</script>
+</body>
+</html>

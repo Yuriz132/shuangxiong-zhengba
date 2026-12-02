@@ -1,0 +1,3 @@
+# 本后端只用 Python 3 标准库（http.server / sqlite3 / hashlib 等），
+# 没有任何第三方依赖，不需要 pip install。
+# 本文件仅作说明用，保持为空即可。
